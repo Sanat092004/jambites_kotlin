@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.ElectricBolt
 import androidx.compose.material.icons.rounded.Fastfood
 import androidx.compose.material.icons.rounded.LocalPharmacy
 import androidx.compose.material.icons.rounded.Medication
@@ -61,7 +61,7 @@ fun DispatchBadge(
         )
         DispatchBadgeType.EXPRESS -> BadgeSpec(
             labelRes = R.string.dispatch_express,
-            icon = Icons.Rounded.Bolt,
+            icon = Icons.Rounded.ElectricBolt,
             container = colors.expressTealContainer,
             content = colors.onExpressTealContainer,
             accent = colors.expressTeal,
@@ -100,7 +100,7 @@ fun DispatchBadge(
                 imageVector = spec.icon,
                 contentDescription = null,
                 tint = spec.content,
-                modifier = Modifier.size(13.dp),
+                modifier = Modifier.size(15.dp),
             )
             Text(
                 text = stringResource(spec.labelRes),

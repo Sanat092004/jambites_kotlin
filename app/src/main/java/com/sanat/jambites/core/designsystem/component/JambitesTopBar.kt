@@ -59,6 +59,21 @@ fun JambitesTopBar(
         ThemeMode.DARK -> Icons.Rounded.DarkMode
         ThemeMode.SYSTEM -> Icons.Rounded.BrightnessAuto
     }
+    val themeIconTint = when (themeMode) {
+        ThemeMode.DAYLIGHT_HIGH_GLARE -> colors.primaryText
+        ThemeMode.DARK -> colors.pharmacyBlue
+        ThemeMode.SYSTEM -> colors.expressTeal
+    }
+    val themeBorderColor = when (themeMode) {
+        ThemeMode.DAYLIGHT_HIGH_GLARE -> colors.primary
+        ThemeMode.DARK -> colors.pharmacyBlue
+        ThemeMode.SYSTEM -> colors.expressTeal
+    }
+    val themeModeLabel = when (themeMode) {
+        ThemeMode.DAYLIGHT_HIGH_GLARE -> stringResource(R.string.theme_daylight)
+        ThemeMode.DARK -> stringResource(R.string.theme_dark)
+        ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -167,10 +182,10 @@ fun JambitesTopBar(
                 onClick = onCycleTheme,
                 modifier = Modifier
                     .size(width = JambitesSpacing.minTouchTarget, height = JambitesSpacing.minTouchTarget)
-                    .semantics { contentDescription = themeCd },
+                    .semantics { contentDescription = "$themeCd ($themeModeLabel)" },
                 shape = JambitesShapeTokens.pill,
                 color = colors.surface,
-                border = BorderStroke(colors.borderStrokeWidth, colors.border),
+                border = BorderStroke(colors.borderStrokeWidth, themeBorderColor),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -179,7 +194,7 @@ fun JambitesTopBar(
                     Icon(
                         imageVector = themeIcon,
                         contentDescription = null,
-                        tint = colors.onSurface,
+                        tint = themeIconTint,
                         modifier = Modifier.size(20.dp),
                     )
                 }

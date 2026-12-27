@@ -210,7 +210,7 @@ fun SamplePrescriptionArt(
 ) {
     val colors = JambitesTheme.colors
     val stampColor = if (variant.isBlurryDemo) colors.jamCrimson else colors.pharmacyBlue
-    val contentAlpha = if (variant.isBlurryDemo) 0.42f else 1f
+    val blurLineAlpha = if (variant.isBlurryDemo) 0.42f else 1f
     val borderColor = if (selected) colors.primary else colors.border
 
     Surface(
@@ -224,13 +224,13 @@ fun SamplePrescriptionArt(
     ) {
         Box(modifier = Modifier.padding(JambitesSpacing.md)) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .alpha(contentAlpha),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(JambitesSpacing.xs),
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .alpha(blurLineAlpha),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -255,19 +255,28 @@ fun SamplePrescriptionArt(
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.alpha(blurLineAlpha),
                 )
 
                 Text(
                     text = stringResource(R.string.sample_rx_patient_line),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
+                    modifier = Modifier.alpha(blurLineAlpha),
                 )
 
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = JambitesSpacing.xxs)
-                        .background(colors.surfaceSubtle, JambitesShapeTokens.cardCompact)
+                        .background(
+                            color = if (variant.isBlurryDemo) {
+                                colors.jamCrimsonContainer
+                            } else {
+                                colors.surfaceSubtle
+                            },
+                            shape = JambitesShapeTokens.cardCompact,
+                        )
                         .padding(horizontal = JambitesSpacing.sm, vertical = JambitesSpacing.xs),
                 ) {
                     Text(
@@ -283,6 +292,7 @@ fun SamplePrescriptionArt(
                     text = stringResource(R.string.sample_rx_date_line),
                     style = MaterialTheme.typography.labelSmall.tabular(),
                     color = colors.onSurfaceVariant,
+                    modifier = Modifier.alpha(blurLineAlpha),
                 )
             }
 

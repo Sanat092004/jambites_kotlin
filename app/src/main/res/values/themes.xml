@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Jambites" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <style name="Theme.Jambites" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">#FAFAFA</item>
+    </style>
 
     <style name="Theme.Jambites.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#14181B</item>
+        <item name="windowSplashScreenBackground">#FAFAFA</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.Jambites</item>
     </style>

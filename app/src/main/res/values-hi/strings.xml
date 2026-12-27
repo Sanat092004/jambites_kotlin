@@ -19,6 +19,7 @@
     <string name="theme_daylight">डेलाइट</string>
     <string name="theme_dark">डार्क</string>
     <string name="theme_system">सिस्टम</string>
+    <string name="theme_switched_format">थीम: %1$s</string>
 
     <!-- ETA Delta Pill -->
     <string name="eta_two_wheeler_label">2W</string>

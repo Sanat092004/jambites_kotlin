@@ -9,14 +9,20 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -71,6 +77,10 @@ fun DesignSystemShowcase(
     val scope = rememberCoroutineScope()
     var subtotalInr by remember { mutableIntStateOf(64) }
     val retriedMessage = stringResource(R.string.showcase_error_retried)
+    val themeDaylightLabel = stringResource(R.string.theme_daylight)
+    val themeDarkLabel = stringResource(R.string.theme_dark)
+    val themeSystemLabel = stringResource(R.string.theme_system)
+    val themeSwitchedFormat = stringResource(R.string.theme_switched_format)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -88,16 +98,37 @@ fun DesignSystemShowcase(
                     subtotalInr = if (subtotalInr < 99) 128 else 64
                 },
                 onToggleLanguage = onToggleLanguage,
-                onCycleTheme = onCycleTheme,
+                onCycleTheme = {
+                    val nextMode = themeMode.next()
+                    val nextLabel = when (nextMode) {
+                        ThemeMode.DAYLIGHT_HIGH_GLARE -> themeDaylightLabel
+                        ThemeMode.DARK -> themeDarkLabel
+                        ThemeMode.SYSTEM -> themeSystemLabel
+                    }
+                    onCycleTheme()
+                    scope.launch {
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        snackbarHostState.showSnackbar(
+                            message = String.format(themeSwitchedFormat, nextLabel),
+                            duration = SnackbarDuration.Short,
+                        )
+                    }
+                },
             )
         },
     ) { innerPadding ->
+        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .navigationBarsPadding(),
-            contentPadding = PaddingValues(JambitesSpacing.lg),
+                .padding(top = innerPadding.calculateTopPadding())
+                .consumeWindowInsets(innerPadding),
+            contentPadding = PaddingValues(
+                start = JambitesSpacing.lg,
+                top = JambitesSpacing.lg,
+                end = JambitesSpacing.lg,
+                bottom = navBarBottom + JambitesSpacing.xxl + JambitesSpacing.lg,
+            ),
             verticalArrangement = Arrangement.spacedBy(JambitesSpacing.lg),
         ) {
             item {
@@ -231,6 +262,7 @@ fun DesignSystemShowcase(
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(JambitesSpacing.md))
             }
         }
     }
