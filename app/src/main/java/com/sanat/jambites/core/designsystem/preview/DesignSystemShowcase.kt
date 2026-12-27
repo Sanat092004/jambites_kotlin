@@ -55,6 +55,7 @@ import com.sanat.jambites.core.designsystem.component.ResilientErrorBanner
 import com.sanat.jambites.core.designsystem.component.SamplePrescriptionArt
 import com.sanat.jambites.core.designsystem.component.SampleRxVariant
 import com.sanat.jambites.core.designsystem.component.TrafficPinArt
+import com.sanat.jambites.core.designsystem.component.showSingleSnackbar
 import com.sanat.jambites.core.designsystem.theme.JambitesShapeTokens
 import com.sanat.jambites.core.designsystem.theme.JambitesSpacing
 import com.sanat.jambites.core.designsystem.theme.JambitesTheme
@@ -107,8 +108,7 @@ fun DesignSystemShowcase(
                     }
                     onCycleTheme()
                     scope.launch {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        snackbarHostState.showSnackbar(
+                        snackbarHostState.showSingleSnackbar(
                             message = String.format(themeSwitchedFormat, nextLabel),
                             duration = SnackbarDuration.Short,
                         )
@@ -204,8 +204,8 @@ fun DesignSystemShowcase(
                         border = BorderStroke(colors.borderStrokeWidth, colors.border),
                     ) {
                         PriceAnchorTag(
-                            sellingPriceInr = 64,
-                            mrpInr = 100,
+                            sellingPriceInr = 121,
+                            mrpInr = 145,
                             showOfflinePriceBadge = true,
                             unitMathLabel = stringResource(R.string.showcase_unit_sample),
                             modifier = Modifier.padding(JambitesSpacing.md),
@@ -223,7 +223,7 @@ fun DesignSystemShowcase(
                         reason = stringResource(R.string.showcase_error_demo_reason),
                         onRetry = {
                             scope.launch {
-                                snackbarHostState.showSnackbar(retriedMessage)
+                                snackbarHostState.showSingleSnackbar(retriedMessage)
                             }
                         },
                     )

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">जैम्बाइट्स</string>
     <string name="shell_tagline">ट्रैफिक जाम में स्नैक्स, पेय और ज़रूरी दवाइयाँ।</string>
-    <string name="shell_version_format">v%1$s · फ़ेज़ 1 डिज़ाइन सिस्टम</string>
+    <string name="shell_version_format">v%1$s · ऑफ़लाइन-फ़र्स्ट डेमो</string>
 
     <!-- Common Actions & Accessibility -->
     <string name="action_retry">फिर से कोशिश करें</string>
@@ -62,7 +62,7 @@
     <string name="sample_rx_date_line">तारीख: 27 दिसं 2026</string>
     <string name="sample_rx_patient_line">मरीज़: डेमो यात्री</string>
     <string name="sample_rx_med_1">Paracetamol 500mg × 10</string>
-    <string name="sample_rx_med_2">Amoxycillin + Clav 625 × 6</string>
+    <string name="sample_rx_med_2">Amoxycillin + Clav 625 × 10</string>
     <string name="sample_rx_med_3">Pantoprazole 40mg × 10</string>
     <string name="sample_rx_med_4">अस्पष्ट नमूना · फिर से लें</string>
     <string name="art_pin_cd">जैम्बाइट्स अंबर रोड-पिन चिह्न</string>
@@ -78,7 +78,7 @@
     <string name="showcase_section_artwork">वेक्टर आर्ट व सैंपल पर्ची</string>
     <string name="showcase_error_demo_reason">रूट फ़ीड टाइम आउट हो गया (सिम्युलेटेड ऑफ़लाइन)।</string>
     <string name="showcase_error_retried">असफल रूट अनुरोध फिर से चलाया गया</string>
-    <string name="showcase_unit_sample">₹10.67/गोली</string>
+    <string name="showcase_unit_sample">₹12.10/गोली</string>
     <string name="showcase_hint_theme_mode">डेलाइट / डार्क / सिस्टम और EN / हिंदी जाँचने के लिए ऊपर दाएँ बटन दबाएँ।</string>
     <string name="showcase_rx_note">केवल लोकल वेक्टर चित्र — कोई असली मरीज़ डेटा नहीं।</string>
     <string name="swatch_amber">अंबर</string>

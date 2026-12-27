@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Jambites</string>
     <string name="shell_tagline">Snacks, drinks &amp; medicines for stalled commutes.</string>
-    <string name="shell_version_format">v%1$s · Phase 1 design system</string>
+    <string name="shell_version_format">v%1$s · Offline-first demo</string>
 
     <!-- Common Actions & Accessibility -->
     <string name="action_retry">Retry</string>
@@ -62,7 +62,7 @@
     <string name="sample_rx_date_line">Date: 27 Dec 2026</string>
     <string name="sample_rx_patient_line">Patient: Demo Commuter</string>
     <string name="sample_rx_med_1">Paracetamol 500mg × 10</string>
-    <string name="sample_rx_med_2">Amoxycillin + Clav 625 × 6</string>
+    <string name="sample_rx_med_2">Amoxycillin + Clav 625 × 10</string>
     <string name="sample_rx_med_3">Pantoprazole 40mg × 10</string>
     <string name="sample_rx_med_4">Unreadable sample · Retake</string>
     <string name="art_pin_cd">Jambites amber road pin emblem</string>
@@ -78,7 +78,7 @@
     <string name="showcase_section_artwork">Vector Artwork &amp; Sample Rx</string>
     <string name="showcase_error_demo_reason">Corridor feed timed out (simulated offline hop).</string>
     <string name="showcase_error_retried">Retried failed corridor request</string>
-    <string name="showcase_unit_sample">₹10.67/tab</string>
+    <string name="showcase_unit_sample">₹12.10/tab</string>
     <string name="showcase_hint_theme_mode">Tap the top-right icons to test Daylight / Dark / System and EN / हिंदी.</string>
     <string name="showcase_rx_note">Local vector artwork only — no real patient data.</string>
     <string name="swatch_amber">Amber</string>
