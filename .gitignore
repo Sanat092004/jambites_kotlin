@@ -1,0 +1,50 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Files for the ART/Dalvik VM
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+release/
+
+# Gradle files
+.gradle/
+build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration (contains machine-specific SDK path)
+local.properties
+
+# Signing / secrets
+*.jks
+*.keystore
+*.p12
+*.pepk
+keystore.properties
+google-services.json
+secrets.properties
+.env
+.env.*
+
+# IDE / OS
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Kotlin / KSP
+.kotlin/
+
+# Logs
+*.log
+hs_err_pid*

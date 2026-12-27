@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jambites</string>
+    <string name="shell_tagline">Snacks, drinks &amp; medicines for stalled commutes.</string>
+    <string name="shell_version_format">v%1$s · Phase 0 scaffold</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">जैम्बाइट्स</string>
+    <string name="shell_tagline">ट्रैफिक जाम में स्नैक्स, पेय और ज़रूरी दवाइयाँ।</string>
+    <string name="shell_version_format">v%1$s · फ़ेज़ 0 स्केफ़ोल्ड</string>
+</resources>
