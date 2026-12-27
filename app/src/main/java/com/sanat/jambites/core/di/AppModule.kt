@@ -1,9 +1,12 @@
 package com.sanat.jambites.core.di
 
+import com.sanat.jambites.core.i18n.AndroidLocaleController
+import com.sanat.jambites.core.i18n.LocaleController
+import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val appModule = module {
-    // Phase 2+ registers database, DataStore, domain engines, repositories, and ViewModels here.
+    single<LocaleController> { AndroidLocaleController(androidContext()) }
 }
 
 val jambitesModules = listOf(

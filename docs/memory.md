@@ -6,9 +6,9 @@
 - **App:** Jambites (`com.sanat.jambites`)
 - **Workspace:** `~/Downloads/Jambites-kotlin`
 - **License:** MIT (Copyright 2026 Sanat Kumar Dhawan)
-- **Current Status:** Phase 0 complete — debug APK builds and launches on USB device
-- **Current Phase Completed:** Phase 0
-- **Next Prompt to Run:** Prompt 1
+- **Current Status:** Phase 1 complete — design system, components, EN/HI, and previews build & launch cleanly
+- **Current Phase Completed:** Phase 1
+- **Next Prompt to Run:** Prompt 2
 
 ## 2. Environment & Device Baseline
 - **USB Device:** `10BE580N0B0009K` (`I2304`, `1260×2800` @ `480 dpi`) — verified connected; debug APK installed & cold-launched (`TotalTime: 1160 ms`)
@@ -32,7 +32,7 @@
 
 ## 4. Phase Progress Checklist
 - [x] Phase 0 — Scaffold, version catalog, MIT `LICENSE`
-- [ ] Phase 1 — Design system, Daylight/Dark themes, EN/HI
+- [x] Phase 1 — Design system, Daylight/Dark themes, EN/HI
 - [ ] Phase 2 — Domain, `PricingConfig`, Room, Delhi seed, DataStore, Koin
 - [ ] Phase 3 — Nav 3, Safety Gate, Corridor Home, MapLibre + Radar fallback
 - [ ] Phase 4 — Discover, Entity-split search, Vendor & Generic Substitute PDP
@@ -48,6 +48,8 @@
 | 2026-12-27 | Upgraded AGP `9.0.1` → `9.1.1`, Gradle `9.1.0` → `9.3.1`, and `compileSdk` `36` → `37` (kept `targetSdk = 36`, `minSdk = 26`) | `checkDebugAarMetadata` flagged 39 errors: Compose BOM `2026.12.00` (`ui 1.13.1`), Coil `3.7.0`, Lifecycle `2.11.1`, `core-ktx 1.20.0`, and MapLibre Compose `0.18.0` require `compileSdk 37` and AGP `9.1.0+`; `android-37.0` was pre-installed locally |
 | 2026-12-27 | Used `org.maplibre.compose:maplibre-compose:0.18.0` + `runtimeOnly` `maplibre-compose-runtime-opengl-android:0.18.0` | Official MapLibre Compose `0.18.0` Android artifact requires an explicit native graphics runtime (OpenGL chosen for broad device compatibility) |
 | 2026-12-27 | Used `org.jlleitschuh.gradle.ktlint:15.0.0` | Gradle 9 compatible static analyzer plugin; resolved cleanly during Gradle sync |
+| 2026-12-27 | Switched `MainActivity` from `ComponentActivity` to `AppCompatActivity` | Ensures live `LocaleController` (`LocaleManager` on API 33+, `AppCompatDelegate` on API 26–32) EN/HI switching works seamlessly across all supported SDKs |
+| 2026-12-27 | Verified all 9 Phase 1 components & `DesignSystemShowcase` wired into `MainActivity` | Enables immediate Daylight/Dark/System + EN/HI visual QA on `10BE580N0B0009K` prior to Nav 3 shell in Phase 3 |
 
 ## 6. Known Issues, Gotchas & Workarounds
 - Debug build logs `Unable to strip ... libandroidx.graphics.path.so, libdatastore_shared_counter.so, libjniMaplibreNativeC.so, libmaplibre-native-c.so` (benign warning from prebuilt native libs; APK installs and runs normally).
@@ -56,7 +58,7 @@
 - `app/src/main/res/xml/locales_config.xml` uses `generateLocaleConfig = false` so the explicit EN/HI config stays source-controlled.
 
 ## 7. Build, Test & Release Metrics
-- Debug APK size: `64 MB` (`app/build/outputs/apk/debug/app-debug.apk`, unstripped with MapLibre OpenGL native libs)
+- Debug APK size: `65 MB` (`app/build/outputs/apk/debug/app-debug.apk`, unstripped with MapLibre OpenGL native libs)
 - Release APK size (R8): *pending*
 - Unit tests passed/total: *pending*
 - Compose UI tests compiled/passed: *pending*
@@ -65,3 +67,4 @@
 ## 8. Session Log
 - **2026-12-27 (Init):** Created `AGENTS.md` and `docs/{prd,architecture,rules,design,phases,memory}.md`. Ready for Prompt 0.
 - **2026-12-27 (Phase 0):** Scaffolded Gradle 9.3.1 / AGP 9.1.1 Kotlin-first Android project (`com.sanat.jambites`, MIT `LICENSE`), version catalog, package skeleton, `JambitesApplication` (Koin), `MainActivity` (edge-to-edge + SplashScreen + shell), `AndroidManifest.xml`, EN/HI strings + `locales_config.xml`, and adaptive amber/charcoal road-pin icons. Resolved `checkDebugAarMetadata` by bumping AGP `9.1.1` / Gradle `9.3.1` / `compileSdk = 37` (`targetSdk = 36`, `minSdk = 26`). `./gradlew assembleDebug --no-daemon` succeeded (`39 actionable tasks`, configuration cache stored, `64 MB` debug APK). Installed and cold-launched on `10BE580N0B0009K` (`I2304`, `TotalTime: 1160 ms`). Next: Prompt 1.
+- **2026-12-27 (Phase 1):** Built `ThemeMode` (`DAYLIGHT_HIGH_GLARE` default, `DARK`, `SYSTEM`) + M3 color schemes + `JambitesColors` via `CompositionLocalProvider`, `JambitesTypography` (`tabular()` `tnum` helper + Devanagari-safe line height), `JambitesSpacing`/`JambitesShapes`/`JambitesShapeTokens`/`JambitesElevation`, `JambitesFormat` utility, `AppLanguage` + `AndroidLocaleController` (Koin-bound), expanded bilingual `res/values/strings.xml` + `res/values-hi/strings.xml` (`res/xml/locales_config.xml`), all 9 reusable components (`EtaDeltaPill`, `DispatchBadge`, `PriceAnchorTag`, `FeeProgressBar`, `JambitesShimmerSkeleton`/`JambitesCardSkeleton`, `ResilientErrorBanner`, `EmptyStateCard`, `JambitesTopBar`, `SampleVectorArtwork` incl. `TrafficPinArt`, `CategoryTileArt`, and 4 `SAMPLE ONLY` `SamplePrescriptionArt` cards), and `DesignSystemShowcase` with Daylight/Dark/Hindi `@Preview`s wired into `MainActivity`. `./gradlew assembleDebug --offline --no-daemon` succeeded (`39s`, `16 executed, 23 up-to-date`). Next: Prompt 2.

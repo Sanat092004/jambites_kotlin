@@ -1,77 +1,44 @@
 package com.sanat.jambites
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.sanat.jambites.core.designsystem.preview.DesignSystemShowcase
+import com.sanat.jambites.core.designsystem.theme.JambitesTheme
+import com.sanat.jambites.core.designsystem.theme.ThemeMode
+import com.sanat.jambites.core.i18n.LocaleController
+import org.koin.android.ext.android.inject
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+
+    private val localeController: LocaleController by inject()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        localeController.syncFromSystem()
+
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    JambitesShell(versionName = BuildConfig.VERSION_NAME)
-                }
+            var themeMode by rememberSaveable { mutableStateOf(ThemeMode.DAYLIGHT_HIGH_GLARE) }
+            val language by localeController.currentLanguage.collectAsState()
+
+            JambitesTheme(themeMode = themeMode) {
+                DesignSystemShowcase(
+                    versionName = BuildConfig.VERSION_NAME,
+                    language = language,
+                    themeMode = themeMode,
+                    onToggleLanguage = { localeController.toggleLanguage() },
+                    onCycleTheme = { themeMode = themeMode.next() },
+                )
             }
         }
-    }
-}
-
-@Composable
-fun JambitesShell(
-    versionName: String,
-    modifier: Modifier = Modifier,
-) {
-    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineLarge,
-            )
-            Text(
-                text = stringResource(R.string.shell_tagline),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            Text(
-                text = stringResource(R.string.shell_version_format, versionName),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 16.dp),
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun JambitesShellPreview() {
-    MaterialTheme {
-        JambitesShell(versionName = "0.1.0")
     }
 }

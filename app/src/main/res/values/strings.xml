@@ -2,5 +2,87 @@
 <resources>
     <string name="app_name">Jambites</string>
     <string name="shell_tagline">Snacks, drinks &amp; medicines for stalled commutes.</string>
-    <string name="shell_version_format">v%1$s · Phase 0 scaffold</string>
+    <string name="shell_version_format">v%1$s · Phase 1 design system</string>
+
+    <!-- Common Actions & Accessibility -->
+    <string name="action_retry">Retry</string>
+    <string name="action_reset_filters">Reset filters</string>
+    <string name="action_switch_language">Switch language between English and Hindi</string>
+    <string name="action_switch_theme">Cycle theme: Daylight, Dark, or System</string>
+    <string name="action_open_demo">Open demo controls</string>
+    <string name="action_select_corridor">Select traffic corridor</string>
+
+    <!-- Top Bar & Modes -->
+    <string name="badge_demo">DEMO</string>
+    <string name="lang_toggle_to_hi">हि</string>
+    <string name="lang_toggle_to_en">EN</string>
+    <string name="theme_daylight">Daylight</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+
+    <!-- ETA Delta Pill -->
+    <string name="eta_two_wheeler_label">2W</string>
+    <string name="eta_car_label">Car</string>
+    <string name="eta_minutes_format">%1$d min</string>
+    <string name="eta_saved_format">Saves %1$d min</string>
+    <string name="eta_delta_cd">Two-wheeler ETA %1$d minutes versus car ETA %2$d minutes, saving %3$d minutes</string>
+
+    <!-- Dispatch Badges -->
+    <string name="dispatch_food_bev">FOOD &amp; BEV</string>
+    <string name="dispatch_pharmacy">PHARMACY</string>
+    <string name="dispatch_express">EXPRESS</string>
+    <string name="dispatch_otc">OTC</string>
+    <string name="dispatch_rx_required">Rx REQ</string>
+
+    <!-- Price Anchor Tag -->
+    <string name="price_offline_badge">OFFLINE PRICE</string>
+    <string name="price_mrp_format">MRP %1$s</string>
+    <string name="price_percent_off_format">%1$d%% off</string>
+    <string name="price_cd_format">Price %1$s, MRP %2$s</string>
+
+    <!-- Fee Progress Bar -->
+    <string name="fee_add_more_format">Add %1$s more for free delivery</string>
+    <string name="fee_free_unlocked_format">Free delivery unlocked (above %1$s)</string>
+    <string name="fee_progress_cd">Free delivery progress: %1$s of %2$s</string>
+
+    <!-- Loading, Error & Empty States -->
+    <string name="loading_placeholder_cd">Loading content</string>
+    <string name="error_default_title">Couldn\'t load right now</string>
+    <string name="empty_default_title">Nothing matches this filter</string>
+    <string name="empty_default_body">Try clearing a filter or searching for snacks, water, or OTC essentials.</string>
+
+    <!-- Artwork & Sample Prescriptions -->
+    <string name="sample_only_stamp">SAMPLE ONLY</string>
+    <string name="sample_rx_label_1">Clinic Rx · Cold &amp; Fever</string>
+    <string name="sample_rx_label_2">OPD Rx · Antibiotic Strip</string>
+    <string name="sample_rx_label_3">Wellness Rx · Acidity Care</string>
+    <string name="sample_rx_label_4">Blur Check · Retake Sample</string>
+    <string name="sample_rx_dr_line">Dr. A. Mehta · Reg. DL-0000</string>
+    <string name="sample_rx_date_line">Date: 27 Dec 2026</string>
+    <string name="sample_rx_patient_line">Patient: Demo Commuter</string>
+    <string name="sample_rx_med_1">Paracetamol 500mg × 10</string>
+    <string name="sample_rx_med_2">Amoxycillin + Clav 625 × 6</string>
+    <string name="sample_rx_med_3">Pantoprazole 40mg × 10</string>
+    <string name="sample_rx_med_4">Unreadable sample · Retake</string>
+    <string name="art_pin_cd">Jambites amber road pin emblem</string>
+    <string name="art_category_snacks">Snacks</string>
+    <string name="art_category_drinks">Drinks</string>
+    <string name="art_category_pharmacy">Pharmacy</string>
+    <string name="art_category_essentials">Essentials</string>
+
+    <!-- Phase 1 Design System Showcase -->
+    <string name="showcase_corridor_sample">India Gate → NDLS</string>
+    <string name="showcase_section_tokens">Palette &amp; Contrast</string>
+    <string name="showcase_section_components">Core Components</string>
+    <string name="showcase_section_artwork">Vector Artwork &amp; Sample Rx</string>
+    <string name="showcase_error_demo_reason">Corridor feed timed out (simulated offline hop).</string>
+    <string name="showcase_error_retried">Retried failed corridor request</string>
+    <string name="showcase_unit_sample">₹10.67/tab</string>
+    <string name="showcase_hint_theme_mode">Tap the top-right icons to test Daylight / Dark / System and EN / हिंदी.</string>
+    <string name="showcase_rx_note">Local vector artwork only — no real patient data.</string>
+    <string name="swatch_amber">Amber</string>
+    <string name="swatch_teal">Express</string>
+    <string name="swatch_crimson">Jam / Rx</string>
+    <string name="swatch_emerald">Clear</string>
+    <string name="swatch_blue">Pharmacy</string>
 </resources>
