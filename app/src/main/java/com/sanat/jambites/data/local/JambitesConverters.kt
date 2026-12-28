@@ -2,6 +2,7 @@ package com.sanat.jambites.data.local
 
 import androidx.room.TypeConverter
 import com.sanat.jambites.domain.model.DispatchType
+import com.sanat.jambites.domain.model.GeoPoint
 import com.sanat.jambites.domain.model.JamSegment
 import com.sanat.jambites.domain.model.OrderItemSnapshot
 import com.sanat.jambites.domain.model.OrderStage
@@ -17,6 +18,13 @@ class JambitesConverters {
         ignoreUnknownKeys = true
         encodeDefaults = true
     }
+
+    @TypeConverter
+    fun fromGeoPoints(value: List<GeoPoint>): String = json.encodeToString(value)
+
+    @TypeConverter
+    fun toGeoPoints(value: String): List<GeoPoint> =
+        if (value.isBlank()) emptyList() else json.decodeFromString(value)
 
     @TypeConverter
     fun fromRoadWaypoints(value: List<RoadWaypoint>): String = json.encodeToString(value)

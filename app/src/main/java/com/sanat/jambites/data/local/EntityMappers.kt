@@ -20,6 +20,10 @@ fun CorridorEntity.toDomain(): Corridor = Corridor(
     waypoints = waypoints,
     jamSegments = jamSegments,
     defaultUserWaypointIndex = defaultUserWaypointIndex,
+    routeGeometry = routeGeometry.ifEmpty { waypoints.map { com.sanat.jambites.domain.model.GeoPoint(it.lat, it.lng) } },
+    twoWheelerBypassGeometry = twoWheelerBypassGeometry.ifEmpty {
+        routeGeometry.ifEmpty { waypoints.map { com.sanat.jambites.domain.model.GeoPoint(it.lat, it.lng) } }
+    },
 )
 
 fun Corridor.toEntity(): CorridorEntity = CorridorEntity(
@@ -34,12 +38,15 @@ fun Corridor.toEntity(): CorridorEntity = CorridorEntity(
     waypoints = waypoints,
     jamSegments = jamSegments,
     defaultUserWaypointIndex = defaultUserWaypointIndex,
+    routeGeometry = routeGeometry,
+    twoWheelerBypassGeometry = twoWheelerBypassGeometry,
 )
 
 fun VendorEntity.toDomain(): Vendor = Vendor(
     id = id,
     corridorId = corridorId,
     name = name,
+    nameHi = nameHi,
     category = category,
     rating = rating,
     distanceAheadMeters = distanceAheadMeters,
@@ -51,12 +58,14 @@ fun VendorEntity.toDomain(): Vendor = Vendor(
     offlinePriceVerified = offlinePriceVerified,
     acceptsRx = acceptsRx,
     addressNote = addressNote,
+    addressNoteHi = addressNoteHi,
 )
 
 fun Vendor.toEntity(): VendorEntity = VendorEntity(
     id = id,
     corridorId = corridorId,
     name = name,
+    nameHi = nameHi,
     category = category,
     rating = rating,
     distanceAheadMeters = distanceAheadMeters,
@@ -68,6 +77,7 @@ fun Vendor.toEntity(): VendorEntity = VendorEntity(
     offlinePriceVerified = offlinePriceVerified,
     acceptsRx = acceptsRx,
     addressNote = addressNote,
+    addressNoteHi = addressNoteHi,
 )
 
 fun ProductEntity.toDomain(): Product = Product(

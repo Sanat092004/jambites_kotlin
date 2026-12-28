@@ -6,6 +6,7 @@ import com.sanat.jambites.data.local.CartDao
 import com.sanat.jambites.data.local.CartItemEntity
 import com.sanat.jambites.data.local.CatalogDao
 import com.sanat.jambites.data.local.CorridorDao
+import com.sanat.jambites.data.local.CorridorGeoJsonLoader
 import com.sanat.jambites.data.local.OrderDao
 import com.sanat.jambites.data.local.OrderEventEntity
 import com.sanat.jambites.data.local.RxDao
@@ -40,14 +41,15 @@ import java.util.UUID
 
 class CorridorRepositoryImpl(
     private val corridorDao: CorridorDao,
+    private val geoJsonLoader: CorridorGeoJsonLoader,
     private val seedDataManager: SeedDataManager,
     private val simulationController: SimulationController,
 ) : CorridorRepository {
     override fun observeCorridors(): Flow<List<Corridor>> =
-        corridorDao.observeAllCorridors().map { list -> list.map { it.toDomain() } }
+        corridorDao.observeAllCorridors().map { list -> list.map { attachGeoJson(it.toDomain()) } }
 
     override fun observeCorridor(corridorId: String): Flow<Corridor?> =
-        corridorDao.observeCorridor(corridorId).map { it?.toDomain() }
+        corridorDao.observeCorridor(corridorId).map { it?.let { entity -> attachGeoJson(entity.toDomain()) } }
 
     override suspend fun fetchCorridor(corridorId: String): DataResult<Corridor> {
         if (simulationController.consumeSimulatedError()) {
@@ -58,7 +60,19 @@ class CorridorRepositoryImpl(
         }
         val entity = corridorDao.getCorridorById(corridorId)
             ?: return DataResult.Failure(reason = "Corridor not found.", retryable = false)
-        return DataResult.Success(entity.toDomain())
+        return DataResult.Success(attachGeoJson(entity.toDomain()))
+    }
+
+    private fun attachGeoJson(corridor: Corridor): Corridor {
+        val assetPoints = geoJsonLoader.loadRoutePoints(corridor.id)
+        return if (assetPoints.size >= 2) {
+            corridor.copy(
+                routeGeometry = assetPoints,
+                twoWheelerBypassGeometry = assetPoints,
+            )
+        } else {
+            corridor
+        }
     }
 
     override suspend fun ensureSeeded() {

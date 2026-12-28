@@ -5,6 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.sanat.jambites.domain.model.DispatchType
+import com.sanat.jambites.domain.model.GeoPoint
 import com.sanat.jambites.domain.model.JamSegment
 import com.sanat.jambites.domain.model.OrderItemSnapshot
 import com.sanat.jambites.domain.model.OrderStage
@@ -27,6 +28,8 @@ data class CorridorEntity(
     val waypoints: List<RoadWaypoint>,
     val jamSegments: List<JamSegment>,
     val defaultUserWaypointIndex: Int,
+    val routeGeometry: List<GeoPoint>,
+    val twoWheelerBypassGeometry: List<GeoPoint>,
 )
 
 @Entity(
@@ -45,6 +48,7 @@ data class VendorEntity(
     @PrimaryKey val id: String,
     val corridorId: String,
     val name: String,
+    val nameHi: String,
     val category: VendorCategory,
     val rating: Double,
     val distanceAheadMeters: Int,
@@ -56,6 +60,7 @@ data class VendorEntity(
     val offlinePriceVerified: Boolean,
     val acceptsRx: Boolean,
     val addressNote: String,
+    val addressNoteHi: String,
 )
 
 @Entity(

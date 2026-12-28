@@ -86,4 +86,114 @@
     <string name="swatch_crimson">Jam / Rx</string>
     <string name="swatch_emerald">Clear</string>
     <string name="swatch_blue">Pharmacy</string>
+
+    <!-- Phase 3 Navigation & Tabs -->
+    <string name="tab_corridor">Corridor</string>
+    <string name="tab_order">Order</string>
+    <string name="tab_cart">Cart</string>
+    <string name="tab_cart_badge_cd">Cart, %1$d items</string>
+    <string name="tab_profile">Profile</string>
+    <string name="action_back">Back</string>
+    <string name="action_back_to_corridor">Back to Corridor</string>
+    <string name="placeholder_phase_4_note">Coming in Phase 4 — Discovery, search &amp; generic substitute PDP.</string>
+    <string name="placeholder_phase_5_note">Coming in Phase 5 — Split-dispatch cart, bill breakdown &amp; local Rx flow.</string>
+    <string name="placeholder_phase_6_note">Coming in Phase 6 — Spotter profile, live tracking &amp; handoff simulation.</string>
+    <string name="placeholder_vendor_title">Vendor Detail</string>
+    <string name="placeholder_product_title">Product Detail</string>
+    <string name="placeholder_rx_title">Prescription Upload</string>
+    <string name="placeholder_tracking_title">Order Tracking</string>
+    <string name="placeholder_id_format">Selected ID: %1$s</string>
+    <string name="placeholder_cart_count_format">Items currently in cart: %1$d</string>
+
+    <!-- Phase 3 Safety Gate -->
+    <string name="safety_gate_eyebrow">Offline-first Delhi commuter demo</string>
+    <string name="safety_gate_badge">Commuter Safety</string>
+    <string name="safety_gate_title">Order only when safely stopped or as a passenger</string>
+    <string name="safety_gate_subtitle">Stay eyes-up on the road. Use Jambites from a passenger seat or once parked in a safe lay-by.</string>
+    <string name="safety_gate_tip_title">Two-wheeler bypass handoff</string>
+    <string name="safety_gate_tip_body">Riders weave past stalled cars and meet you at the nearest safe lay-by or window-side stop.</string>
+    <string name="safety_action_passenger">I\'m a passenger</string>
+    <string name="safety_action_parked">I\'m safely parked / stopped</string>
+    <string name="safety_remember_toggle">Remember on this device</string>
+    <string name="safety_remember_hint">Skip this prompt on future launches (resettable in Profile)</string>
+
+    <!-- Phase 3 Corridor Home & Picker -->
+    <string name="corridor_loading_label">Loading corridor…</string>
+    <string name="corridor_error_title">Corridor feed paused</string>
+    <string name="corridor_picker_title">Choose Delhi Corridor</string>
+    <string name="corridor_picker_subtitle">Switch routes anytime without losing your cart.</string>
+    <string name="corridor_selected_cd">Selected corridor</string>
+    <string name="corridor_distance_km_format">%.1f km corridor</string>
+
+    <!-- Traffic Severity & Phrasing -->
+    <string name="severity_clear">CLEAR</string>
+    <string name="severity_moderate">MODERATE</string>
+    <string name="severity_heavy">HEAVY</string>
+    <string name="severity_standstill">STANDSTILL</string>
+    <string name="jam_phrase_clear">Traffic is flowing smoothly along this stretch.</string>
+    <string name="jam_phrase_moderate">Slow-moving queues ahead — two-wheelers save a few minutes.</string>
+    <string name="jam_phrase_heavy">Heavy jam ahead — bypass lanes cut delivery time significantly.</string>
+    <string name="jam_phrase_standstill">Bumper-to-bumper standstill. Ideal time for a quick snack or OTC stop.</string>
+
+    <!-- Map & Radar -->
+    <string name="toggle_map">Map</string>
+    <string name="toggle_radar">Radar</string>
+    <string name="legend_jam">Jam corridor</string>
+    <string name="legend_bypass">2W bypass</string>
+    <string name="legend_layby">Safe lay-by</string>
+    <string name="legend_user_car">Your car</string>
+    <string name="legend_food_bev">Food/Bev</string>
+    <string name="legend_pharmacy">Pharmacy</string>
+    <string name="legend_vendor">Vendor</string>
+    <string name="map_parking_glyph">P</string>
+    <string name="action_recenter_map">Re-center corridor</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="map_callout_vendor_tap">%1$s ahead · Tap to open</string>
+    <string name="map_layby_cd_format">Safe lay-by: %1$s</string>
+    <string name="map_layby_short">Lay-by</string>
+    <string name="map_vendor_cd_format">%1$s, %2$d meters ahead</string>
+    <string name="map_user_pin_cd">Your vehicle position</string>
+    <string name="radar_canvas_cd">Offline Corridor Radar for %1$s</string>
+    <string name="radar_mile_marker_format">+%1$d m</string>
+    <string name="radar_status_manual">Radar view</string>
+    <string name="radar_status_forced">Radar forced (Demo)</string>
+    <string name="radar_status_offline">Offline · Radar active</string>
+    <string name="radar_status_tile_error">Map tiles unavailable · Radar active</string>
+    <string name="radar_status_timeout">Slow network · Radar active</string>
+    <string name="radar_2w_lane_tag">2W BYPASS</string>
+
+    <!-- Filters, Bundles, Lay-bys & Vendors -->
+    <string name="filter_all">All</string>
+    <string name="filter_snacks">Snacks</string>
+    <string name="filter_beverages">Beverages</string>
+    <string name="filter_otc_meds">OTC Meds</string>
+    <string name="filter_rx_pharmacy">Rx Pharmacy</string>
+    <string name="filter_express">Express</string>
+    <string name="filter_safe_laybys">Safe Lay-Bys</string>
+    <string name="section_quick_bundles">Quick Rescue Bundles</string>
+    <string name="section_quick_bundles_sub">1-tap add</string>
+    <string name="section_safe_laybys">Safe Lay-Bys Ahead</string>
+    <string name="section_safe_laybys_sub">Low-risk handoff pockets</string>
+    <string name="section_vendors_ahead">Vendors Ahead</string>
+    <plurals name="section_vendors_ahead_count">
+        <item quantity="one">%1$d open</item>
+        <item quantity="other">%1$d open</item>
+    </plurals>
+    <string name="bundle_badge_express">EXPRESS</string>
+    <string name="bundle_badge_bestseller">BESTSELLER</string>
+    <string name="bundle_badge_otc">OTC</string>
+    <string name="action_quick_add">Quick Add</string>
+    <string name="action_added">Added</string>
+    <string name="action_view_cart">View Cart</string>
+    <string name="bundle_added_snackbar_format">Added %1$s to cart</string>
+    <string name="layby_card_hint">Marked safe shoulder pocket for 2W rider handoff.</string>
+    <string name="vendor_distance_ahead_format">%1$s ahead</string>
+    <string name="vendor_open_verified_label">Verified</string>
+    <string name="vendor_open_verified_cd">Open and offline-price verified</string>
+
+    <!-- Phase 3 Demo Hook Sheet -->
+    <string name="demo_hook_title">Demo Controls Preview</string>
+    <string name="demo_hook_subtitle">Quick Phase 3 hooks to verify Radar fallback and retry resilience. Full controls land in Phase 7.</string>
+    <string name="demo_hook_force_radar">Force Offline Corridor Radar</string>
+    <string name="demo_hook_simulate_error">Simulate Next Corridor Error</string>
 </resources>

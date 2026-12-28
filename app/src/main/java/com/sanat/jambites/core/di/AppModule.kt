@@ -28,4 +28,5 @@ val jambitesModules = listOf(
     databaseModule,
     repositoryModule,
     appModule,
+    viewModelModule,
 )

@@ -6,15 +6,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.sanat.jambites.core.designsystem.preview.DesignSystemShowcase
 import com.sanat.jambites.core.designsystem.theme.JambitesTheme
 import com.sanat.jambites.core.i18n.LocaleController
 import com.sanat.jambites.core.i18n.ProvideAppLocale
 import com.sanat.jambites.domain.model.UserPreferences
 import com.sanat.jambites.domain.repository.PreferencesRepository
-import kotlinx.coroutines.launch
+import com.sanat.jambites.navigation.JambitesAppShell
+import com.sanat.jambites.navigation.JambitesRoute
 import org.koin.android.ext.android.inject
 
 class MainActivity : AppCompatActivity() {
@@ -28,24 +29,30 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val prefs by preferencesRepository.preferences.collectAsState(initial = UserPreferences())
+            val prefsOrNull by preferencesRepository.preferences.collectAsState(initial = null)
             val language by localeController.currentLanguage.collectAsState()
-            val scope = rememberCoroutineScope()
+            val prefs = prefsOrNull ?: UserPreferences()
+
+            // Lock the initial route after DataStore emits once so SafetyGate never flashes
+            // on repeat launches and never resets when preferences change later.
+            val startDestinationState = remember { mutableStateOf<JambitesRoute?>(null) }
+            if (startDestinationState.value == null && prefsOrNull != null) {
+                startDestinationState.value = if (prefs.safetyAcknowledged) {
+                    JambitesRoute.CorridorHome
+                } else {
+                    JambitesRoute.SafetyGate
+                }
+            }
 
             JambitesTheme(themeMode = prefs.themeMode) {
                 ProvideAppLocale(language = language) {
-                    DesignSystemShowcase(
-                        versionName = BuildConfig.VERSION_NAME,
-                        language = language,
-                        themeMode = prefs.themeMode,
-                        onToggleLanguage = { localeController.toggleLanguage() },
-                        onCycleTheme = {
-                            val nextTheme = prefs.themeMode.next()
-                            scope.launch {
-                                preferencesRepository.setThemeMode(nextTheme)
-                            }
-                        },
-                    )
+                    startDestinationState.value?.let { startRoute ->
+                        JambitesAppShell(
+                            startDestination = startRoute,
+                            language = language,
+                            themeMode = prefs.themeMode,
+                        )
+                    }
                 }
             }
         }

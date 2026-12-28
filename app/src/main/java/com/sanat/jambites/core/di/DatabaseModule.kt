@@ -3,6 +3,7 @@ package com.sanat.jambites.core.di
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.sanat.jambites.data.local.CorridorGeoJsonLoader
 import com.sanat.jambites.data.local.JambitesDatabase
 import com.sanat.jambites.data.preferences.UserPreferencesStore
 import com.sanat.jambites.data.seed.SeedDataManager
@@ -30,9 +31,12 @@ val databaseModule = module {
                     }
                 },
             )
-            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2)
             .build()
     }
+
+    singleOf(::CorridorGeoJsonLoader)
 
     single { get<JambitesDatabase>().corridorDao() }
     single { get<JambitesDatabase>().catalogDao() }

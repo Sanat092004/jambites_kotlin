@@ -15,7 +15,7 @@ import androidx.room.TypeConverters
         OrderEventEntity::class,
         PresetBundleEntity::class,
     ],
-    version = 1,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(JambitesConverters::class)

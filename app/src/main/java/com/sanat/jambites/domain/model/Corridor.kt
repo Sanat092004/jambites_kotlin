@@ -37,6 +37,8 @@ data class JamSegment(
     val carEtaMinutes: Int,
     val twoWheelerEtaMinutes: Int,
     val distanceKm: Double,
+    val routeStartIndex: Int = startIndex,
+    val routeEndIndex: Int = endIndex,
 )
 
 data class Corridor(
@@ -51,6 +53,8 @@ data class Corridor(
     val waypoints: List<RoadWaypoint>,
     val jamSegments: List<JamSegment>,
     val defaultUserWaypointIndex: Int = 1,
+    val routeGeometry: List<GeoPoint> = waypoints.map { GeoPoint(it.lat, it.lng) },
+    val twoWheelerBypassGeometry: List<GeoPoint> = routeGeometry,
 ) {
     val safeLayBys: List<RoadWaypoint>
         get() = waypoints.filter { it.isSafeLayBy }

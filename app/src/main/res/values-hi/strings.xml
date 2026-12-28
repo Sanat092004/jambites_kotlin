@@ -24,8 +24,8 @@
     <!-- ETA Delta Pill -->
     <string name="eta_two_wheeler_label">2W</string>
     <string name="eta_car_label">कार</string>
-    <string name="eta_minutes_format">%1$d मिनट</string>
-    <string name="eta_saved_format">%1$d मिनट बचत</string>
+    <string name="eta_minutes_format">%1$d मि</string>
+    <string name="eta_saved_format">%1$d मि बचत</string>
     <string name="eta_delta_cd">टू-व्हीलर से %1$d मिनट, कार से %2$d मिनट, %3$d मिनट की बचत</string>
 
     <!-- Dispatch Badges -->
@@ -86,4 +86,114 @@
     <string name="swatch_crimson">जाम / पर्ची</string>
     <string name="swatch_emerald">क्लियर</string>
     <string name="swatch_blue">फ़ार्मेसी</string>
+
+    <!-- Phase 3 Navigation & Tabs -->
+    <string name="tab_corridor">कॉरिडोर</string>
+    <string name="tab_order">ऑर्डर</string>
+    <string name="tab_cart">कार्ट</string>
+    <string name="tab_cart_badge_cd">कार्ट, %1$d आइटम</string>
+    <string name="tab_profile">प्रोफ़ाइल</string>
+    <string name="action_back">वापस</string>
+    <string name="action_back_to_corridor">कॉरिडोर पर लौटें</string>
+    <string name="placeholder_phase_4_note">फ़ेज़ 4 में उपलब्ध — खोज और जेनेरिक विकल्प उत्पाद पेज।</string>
+    <string name="placeholder_phase_5_note">फ़ेज़ 5 में उपलब्ध — स्प्लिट कार्ट, पारदर्शी बिल और लोकल पर्ची अपलोड।</string>
+    <string name="placeholder_phase_6_note">फ़ेज़ 6 में उपलब्ध — स्पॉटर प्रोफ़ाइल, लाइव ट्रैकिंग और हैंडऑफ़ सिमुलेशन।</string>
+    <string name="placeholder_vendor_title">दुकान विवरण</string>
+    <string name="placeholder_product_title">उत्पाद विवरण</string>
+    <string name="placeholder_rx_title">पर्ची अपलोड</string>
+    <string name="placeholder_tracking_title">ऑर्डर ट्रैकिंग</string>
+    <string name="placeholder_id_format">चुना गया ID: %1$s</string>
+    <string name="placeholder_cart_count_format">कार्ट में आइटम: %1$d</string>
+
+    <!-- Phase 3 Safety Gate -->
+    <string name="safety_gate_eyebrow">ऑफ़लाइन-फ़र्स्ट दिल्ली कम्यूटर डेमो</string>
+    <string name="safety_gate_badge">यात्री सुरक्षा</string>
+    <string name="safety_gate_title">केवल सुरक्षित रुकने पर या यात्री होने पर ही ऑर्डर करें</string>
+    <string name="safety_gate_subtitle">सड़क पर ध्यान रखें। जैम्बाइट्स का उपयोग सह-यात्री सीट से या सुरक्षित ले-बाय में रुकने के बाद करें।</string>
+    <string name="safety_gate_tip_title">टू-व्हीलर बायपास हैंडऑफ़</string>
+    <string name="safety_gate_tip_body">राइडर जाम से निकलकर नज़दीकी सुरक्षित ले-बाय या आपकी गाड़ी की खिड़की तक सामान पहुँचाते हैं।</string>
+    <string name="safety_action_passenger">मैं यात्री हूँ</string>
+    <string name="safety_action_parked">गाड़ी सुरक्षित रूप से रुकी है</string>
+    <string name="safety_remember_toggle">इस डिवाइस पर याद रखें</string>
+    <string name="safety_remember_hint">अगली बार यह स्क्रीन छोड़ें (प्रोफ़ाइल से रीसेट करें)</string>
+
+    <!-- Phase 3 Corridor Home & Picker -->
+    <string name="corridor_loading_label">कॉरिडोर लोड हो रहा है…</string>
+    <string name="corridor_error_title">कॉरिडोर फ़ीड रुका</string>
+    <string name="corridor_picker_title">दिल्ली कॉरिडोर चुनें</string>
+    <string name="corridor_picker_subtitle">कार्ट खोए बिना कभी भी रूट बदलें।</string>
+    <string name="corridor_selected_cd">चुना गया कॉरिडोर</string>
+    <string name="corridor_distance_km_format">%.1f km कॉरिडोर</string>
+
+    <!-- Traffic Severity & Phrasing -->
+    <string name="severity_clear">साफ़</string>
+    <string name="severity_moderate">मध्यम</string>
+    <string name="severity_heavy">भारी जाम</string>
+    <string name="severity_standstill">बिल्कुल ठप</string>
+    <string name="jam_phrase_clear">इस हिस्से में ट्रैफिक आराम से चल रहा है।</string>
+    <string name="jam_phrase_moderate">आगे धीमी कतारें हैं — टू-व्हीलर कुछ मिनट बचाते हैं।</string>
+    <string name="jam_phrase_heavy">आगे भारी जाम है — बायपास लेन से डिलीवरी काफ़ी तेज़ होगी।</string>
+    <string name="jam_phrase_standstill">बंपर-टू-बंपर जाम। झटपट स्नैक्स या OTC दवाइयों के लिए सही समय।</string>
+
+    <!-- Map & Radar -->
+    <string name="toggle_map">मैप</string>
+    <string name="toggle_radar">रडार</string>
+    <string name="legend_jam">जाम कॉरिडोर</string>
+    <string name="legend_bypass">2W बायपास</string>
+    <string name="legend_layby">सुरक्षित ले-बाय</string>
+    <string name="legend_user_car">आपकी गाड़ी</string>
+    <string name="legend_food_bev">नाश्ता/पेय</string>
+    <string name="legend_pharmacy">फ़ार्मेसी</string>
+    <string name="legend_vendor">दुकान</string>
+    <string name="map_parking_glyph">P</string>
+    <string name="action_recenter_map">रूट फिर से बीच में लाएँ</string>
+    <string name="action_dismiss">बंद करें</string>
+    <string name="map_callout_vendor_tap">%1$s आगे · खोलने के लिए टैप करें</string>
+    <string name="map_layby_cd_format">सुरक्षित ले-बाय: %1$s</string>
+    <string name="map_layby_short">ले-बाय</string>
+    <string name="map_vendor_cd_format">%1$s, %2$d मीटर आगे</string>
+    <string name="map_user_pin_cd">आपकी गाड़ी की स्थिति</string>
+    <string name="radar_canvas_cd">%1$s के लिए ऑफ़लाइन कॉरिडोर रडार</string>
+    <string name="radar_mile_marker_format">+%1$d मी</string>
+    <string name="radar_status_manual">रडार व्यू</string>
+    <string name="radar_status_forced">रडार चालू (डेमो)</string>
+    <string name="radar_status_offline">ऑफ़लाइन · रडार चालू</string>
+    <string name="radar_status_tile_error">मैप टाइल उपलब्ध नहीं · रडार चालू</string>
+    <string name="radar_status_timeout">धीमा नेटवर्क · रडार चालू</string>
+    <string name="radar_2w_lane_tag">2W बायपास</string>
+
+    <!-- Filters, Bundles, Lay-bys & Vendors -->
+    <string name="filter_all">सभी</string>
+    <string name="filter_snacks">स्नैक्स</string>
+    <string name="filter_beverages">पेय</string>
+    <string name="filter_otc_meds">OTC दवाइयाँ</string>
+    <string name="filter_rx_pharmacy">पर्ची फ़ार्मेसी</string>
+    <string name="filter_express">एक्सप्रेस</string>
+    <string name="filter_safe_laybys">सुरक्षित ले-बाय</string>
+    <string name="section_quick_bundles">झटपट रेस्क्यू बंडल</string>
+    <string name="section_quick_bundles_sub">1-टैप में जोड़ें</string>
+    <string name="section_safe_laybys">आगे सुरक्षित ले-बाय</string>
+    <string name="section_safe_laybys_sub">सुरक्षित हैंडऑफ़ स्थान</string>
+    <string name="section_vendors_ahead">आगे की दुकानें</string>
+    <plurals name="section_vendors_ahead_count">
+        <item quantity="one">%1$d खुली है</item>
+        <item quantity="other">%1$d खुली हैं</item>
+    </plurals>
+    <string name="bundle_badge_express">एक्सप्रेस</string>
+    <string name="bundle_badge_bestseller">बेस्टसेलर</string>
+    <string name="bundle_badge_otc">OTC</string>
+    <string name="action_quick_add">जल्दी जोड़ें</string>
+    <string name="action_added">जोड़ा गया</string>
+    <string name="action_view_cart">कार्ट देखें</string>
+    <string name="bundle_added_snackbar_format">%1$s कार्ट में जोड़ा गया</string>
+    <string name="layby_card_hint">2W राइडर हैंडऑफ़ के लिए सुरक्षित साइड स्थान।</string>
+    <string name="vendor_distance_ahead_format">%1$s आगे</string>
+    <string name="vendor_open_verified_label">सत्यापित</string>
+    <string name="vendor_open_verified_cd">खुला और ऑफ़लाइन-दाम सत्यापित</string>
+
+    <!-- Phase 3 Demo Hook Sheet -->
+    <string name="demo_hook_title">डेमो कंट्रोल झलक</string>
+    <string name="demo_hook_subtitle">रडार फ़ॉलबैक और रीट्राई जाँचने के लिए फ़ेज़ 3 हुक। पूरे कंट्रोल फ़ेज़ 7 में आएँगे।</string>
+    <string name="demo_hook_force_radar">ऑफ़लाइन कॉरिडोर रडार लागू करें</string>
+    <string name="demo_hook_simulate_error">अगला कॉरिडोर एरर सिम्युलेट करें</string>
 </resources>

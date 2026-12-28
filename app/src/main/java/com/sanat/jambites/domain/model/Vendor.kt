@@ -1,5 +1,6 @@
 package com.sanat.jambites.domain.model
 
+import com.sanat.jambites.core.i18n.AppLanguage
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -14,6 +15,7 @@ data class Vendor(
     val id: String,
     val corridorId: String,
     val name: String,
+    val nameHi: String = name,
     val category: VendorCategory,
     val rating: Double,
     val distanceAheadMeters: Int,
@@ -25,4 +27,11 @@ data class Vendor(
     val offlinePriceVerified: Boolean,
     val acceptsRx: Boolean,
     val addressNote: String,
-)
+    val addressNoteHi: String = addressNote,
+) {
+    fun localizedName(language: AppLanguage): String =
+        if (language == AppLanguage.HINDI && nameHi.isNotBlank()) nameHi else name
+
+    fun localizedAddress(language: AppLanguage): String =
+        if (language == AppLanguage.HINDI && addressNoteHi.isNotBlank()) addressNoteHi else addressNote
+}
