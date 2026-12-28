@@ -64,6 +64,7 @@ class UserPreferencesStore(
                 simulatedJamEnabled = prefs[KEY_SIMULATED_JAM_ENABLED] ?: true,
                 simulatedSurgeEnabled = prefs[KEY_SIMULATED_SURGE_ENABLED] ?: false,
                 offlineRadarForced = prefs[KEY_OFFLINE_RADAR_FORCED] ?: false,
+                dynamicJamClearHandoff = prefs[KEY_DYNAMIC_JAM_CLEAR_HANDOFF] ?: true,
                 userWaypointIndex = prefs[KEY_USER_WAYPOINT_INDEX] ?: 1,
                 userMovedMeters = prefs[KEY_USER_MOVED_METERS] ?: 0,
             )
@@ -106,6 +107,10 @@ class UserPreferencesStore(
         dataStore.edit { it[KEY_OFFLINE_RADAR_FORCED] = forced }
     }
 
+    suspend fun setDynamicJamClearHandoff(enabled: Boolean) {
+        dataStore.edit { it[KEY_DYNAMIC_JAM_CLEAR_HANDOFF] = enabled }
+    }
+
     suspend fun setUserProgress(waypointIndex: Int, movedMeters: Int) {
         dataStore.edit {
             it[KEY_USER_WAYPOINT_INDEX] = waypointIndex
@@ -135,6 +140,7 @@ class UserPreferencesStore(
         private val KEY_SIMULATED_JAM_ENABLED = booleanPreferencesKey("simulated_jam_enabled")
         private val KEY_SIMULATED_SURGE_ENABLED = booleanPreferencesKey("simulated_surge_enabled")
         private val KEY_OFFLINE_RADAR_FORCED = booleanPreferencesKey("offline_radar_forced")
+        private val KEY_DYNAMIC_JAM_CLEAR_HANDOFF = booleanPreferencesKey("dynamic_jam_clear_handoff")
         private val KEY_USER_WAYPOINT_INDEX = intPreferencesKey("user_waypoint_index")
         private val KEY_USER_MOVED_METERS = intPreferencesKey("user_moved_meters")
 

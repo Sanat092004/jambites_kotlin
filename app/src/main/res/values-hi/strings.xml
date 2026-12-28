@@ -364,4 +364,115 @@
     <string name="pdp_vendor_meta_format">%1$s आगे · %2$d–%3$d मि</string>
     <string name="pdp_action_switched_generic">बदल दिया</string>
     <string name="pdp_rx_required_full">पर्ची ज़रूरी</string>
+
+    <!-- Phase 5 Split-Dispatch Cart -->
+    <string name="cart_title">आपका कार्ट</string>
+    <string name="cart_empty_title">आपका कार्ट खाली है</string>
+    <string name="cart_empty_body">अपने कॉरिडोर की दुकानों से स्नैक्स, ठंडे पेय या ज़रूरी दवाइयाँ जोड़ें।</string>
+    <string name="cart_empty_cta">कॉरिडोर आइटम देखें</string>
+    <string name="cart_section_food_dispatch">नाश्ता व पेय डिस्पैच</string>
+    <string name="cart_section_pharmacy_dispatch">फ़ार्मेसी डिस्पैच</string>
+    <string name="cart_eta_2w_format">2W %1$d–%2$d मि</string>
+    <string name="cart_group_subtotal_food">नाश्ता व ज़रूरी उप-योग</string>
+    <string name="cart_group_subtotal_pharmacy">फ़ार्मेसी उप-योग</string>
+
+    <string name="cart_rx_banner_title">चेकआउट के लिए पर्ची ज़रूरी है</string>
+    <string name="cart_rx_banner_body">कार्ट में मौजूद एक या अधिक दवाइयों के लिए सत्यापित लोकल पर्ची ज़रूरी है (सभी 4 जाँच बिंदु चुनें)।</string>
+    <string name="cart_rx_attach_action">पर्ची जोड़ें</string>
+    <string name="cart_rx_remove_action">Rx आइटम हटाएँ</string>
+    <string name="cart_rx_verified_title">पर्ची लोकल में सत्यापित (4/4)</string>
+    <string name="cart_rx_verified_subtitle">%1$s · केवल इसी फ़ोन पर सेव</string>
+    <string name="cart_rx_change_action">देखें</string>
+
+    <string name="cart_addons_title">झटपट कॉरिडोर ऐड-ऑन</string>
+    <string name="cart_addons_subtitle">पानी, टिश्यू व हल्के स्नैक्स तुरंत जोड़ें</string>
+
+    <string name="cart_apply_coupon_title">कूपन लगाएँ</string>
+    <string name="cart_coupons_available_format">%1$d अनलॉक · JAMFREE, COMMUTER25, FIRSTSTRIP देखें</string>
+    <string name="cart_coupon_applied_format">%1$s लागू है</string>
+    <string name="cart_coupon_saving_format">इस ऑर्डर पर %1$s की बचत</string>
+    <string name="cart_coupon_remove">हटाएँ</string>
+    <string name="cart_coupon_apply">लगाएँ</string>
+    <string name="cart_coupon_unlocked">अनलॉक</string>
+    <string name="cart_coupon_locked">लॉक</string>
+    <string name="cart_coupon_save_preview_format">इस कूपन से %1$s बचाएँ</string>
+    <string name="cart_coupon_jamfree_already_free">₹99 से ऊपर मुफ़्त डिलीवरी पहले से लागू है</string>
+    <string name="cart_coupons_sheet_title">कूपन व ऑफ़र</string>
+    <string name="cart_coupons_sheet_subtitle">स्पष्ट शर्तें · तुरंत डेमो बचत झलक</string>
+
+    <string name="cart_spotter_title">वाहन स्पॉटर व डिलीवरी PIN</string>
+    <string name="cart_spotter_plate_format">नंबर •••• %1$s</string>
+    <string name="cart_spotter_pin_format">PIN %1$s</string>
+    <string name="cart_spotter_edit">बदलें</string>
+    <string name="cart_dynamic_handoff_title">डायनामिक जाम-क्लियर हैंडऑफ़ की अनुमति दें</string>
+    <string name="cart_dynamic_handoff_subtitle">ट्रैफिक &gt;300 मी चलने पर आगे सुरक्षित ले-बाय सुझाएँ</string>
+
+    <string name="cart_bill_title">बिल विवरण</string>
+    <string name="cart_bill_item_total">आइटम कुल</string>
+    <string name="cart_bill_mrp_savings">MRP पर बचत</string>
+    <string name="cart_bill_generic_savings">जेनेरिक विकल्प से बचत</string>
+    <string name="cart_bill_packaging">फ़ूड पैकेजिंग शुल्क</string>
+    <string name="cart_bill_packaging_waived">फ़ूड पैकेजिंग (माफ़)</string>
+    <string name="cart_bill_delivery">2W डिलीवरी शुल्क</string>
+    <string name="cart_bill_delivery_coupon">2W डिलीवरी शुल्क (JAMFREE)</string>
+    <string name="cart_bill_small_cart_format">स्मॉल-कार्ट शुल्क (%1$s से कम)</string>
+    <string name="cart_bill_platform_fee">प्लेटफ़ॉर्म शुल्क</string>
+    <string name="cart_bill_surge_demo">डेमो बारिश / पीक सर्ज शुल्क</string>
+    <string name="cart_bill_coupon_format">कूपन छूट (%1$s)</string>
+    <string name="cart_bill_gst_demo">अनुमानित GST (डेमो अनुमान)</string>
+    <string name="cart_bill_free">मुफ़्त</string>
+    <string name="cart_bill_grand_total">कुल देय राशि</string>
+    <string name="cart_bill_transparent_note">सभी शुल्क पहले ही दिखाए गए हैं — कोई छिपा शुल्क नहीं। GST और शुल्क केवल डेमो अनुमान हैं।</string>
+    <string name="cart_price_info_sheet_title">दाम जानकारी व शुल्क विवरण</string>
+    <string name="cart_price_info_sheet_body">इस ऑफ़लाइन डेमो में हर शुल्क ऑर्डर करने से पहले PricingConfig.kt से पारदर्शी रूप से जोड़ा जाता है।</string>
+
+    <string name="cart_payment_title">भुगतान तरीका</string>
+    <string name="cart_payment_demo_banner">डेमो चेकआउट — कोई असली पैसा नहीं कटेगा</string>
+    <string name="cart_payment_upi">UPI (सिम्युलेटेड)</string>
+    <string name="cart_payment_card">कार्ड (सिम्युलेटेड)</string>
+    <string name="cart_payment_cod">कैश ऑन डिलीवरी</string>
+
+    <string name="cart_safety_checkbox_label">ऑर्डर करने से पहले मैं यात्री हूँ या मेरी गाड़ी सुरक्षित खड़ी है।</string>
+    <string name="cart_place_order_cta">ऑर्डर करें</string>
+    <string name="cart_place_blocked_rx">आगे बढ़ने के लिए वैध पर्ची जोड़ें</string>
+    <string name="cart_place_blocked_safety">ऊपर सुरक्षा जाँच चुनें</string>
+    <string name="cart_place_ready_hint">सिम्युलेटेड चेकआउट · तुरंत ट्रैकिंग</string>
+
+    <string name="cart_snackbar_coupon_applied">कूपन %1$s लागू हुआ</string>
+    <string name="cart_snackbar_coupon_removed">कूपन %1$s हटाया गया</string>
+    <string name="cart_snackbar_rx_removed">कार्ट से Rx आइटम हटाए गए</string>
+
+    <!-- Phase 5 Local-Only 4-Point Rx Upload -->
+    <string name="rx_screen_title">पर्ची अपलोड करें</string>
+    <string name="rx_privacy_title">100% ऑन-डिवाइस गोपनीयता</string>
+    <string name="rx_privacy_body">पर्ची फ़ाइलें केवल इसी फ़ोन की लोकल मेमोरी में रहती हैं। कोई भी फ़ाइल किसी सर्वर पर अपलोड नहीं होती।</string>
+    <string name="rx_source_device_title">विकल्प 1 · फ़ोन से फ़ाइल चुनें</string>
+    <string name="rx_source_device_subtitle">JPG, PNG या PDF समर्थित · अधिकतम 10 MB</string>
+    <string name="rx_pick_file_cta">JPG / PNG / PDF चुनें</string>
+    <string name="rx_source_samples_title">विकल्प 2 · सैंपल पर्ची आज़माएँ (ऑफ़लाइन डेमो)</string>
+    <string name="rx_source_samples_subtitle">केवल नमूना वेक्टर कार्ड — कोई असली मरीज़ डेटा नहीं।</string>
+    <string name="rx_preview_selected_label">चुनी गई पर्ची की झलक</string>
+    <string name="rx_preview_pdf_meta_format">PDF दस्तावेज़ · %1$s</string>
+    <string name="rx_blur_warning_note">धुँधला डेमो नमूना — सभी 4 बिंदु चुनने से पहले स्पष्टता जाँच लें।</string>
+    <string name="rx_replace_action">बदलें</string>
+    <string name="rx_remove_action">हटाएँ</string>
+    <string name="rx_error_too_large">फ़ाइल 10 MB सीमा से बड़ी है। कृपया छोटी इमेज या PDF चुनें।</string>
+    <string name="rx_error_unsupported_mime">फ़ाइल प्रकार समर्थित नहीं है। केवल JPG, PNG या PDF चुनें।</string>
+    <string name="rx_error_read_failed">फ़ाइल जानकारी नहीं पढ़ी जा सकी। कोई दूसरी फ़ाइल या सैंपल पर्ची चुनें।</string>
+    <string name="rx_checklist_title">4-पॉइंट वैधता चेकलिस्ट</string>
+    <string name="rx_checklist_subtitle">कार्ट पर लौटने से पहले सभी 4 बिंदु स्पष्ट होने की पुष्टि करें।</string>
+    <string name="rx_check_doctor_title">डॉक्टर विवरण</string>
+    <string name="rx_check_doctor_desc">नाम, रजिस्ट्रेशन नंबर व क्लिनिक स्टैम्प</string>
+    <string name="rx_check_date_title">पर्ची की तारीख</string>
+    <string name="rx_check_date_desc">पर्ची की तारीख पढ़ने योग्य और हाल की है</string>
+    <string name="rx_check_patient_title">मरीज़ विवरण</string>
+    <string name="rx_check_patient_desc">मरीज़ का नाम व उम्र स्पष्ट लिखा है</string>
+    <string name="rx_check_medicine_title">दवाई विवरण</string>
+    <string name="rx_check_medicine_desc">दवा का नाम, मात्रा, खुराक व स्ट्रिप संख्या स्पष्ट है</string>
+    <string name="rx_full_strip_notice">पूरी स्ट्रिप नियम: लाइसेंस प्राप्त पार्टनर फ़ार्मेसी केवल पूरी सीलबंद स्ट्रिप या मूल पैक ही देती हैं।</string>
+    <string name="rx_confirm_cta">पुष्टि करें और कार्ट पर लौटें</string>
+    <string name="rx_confirm_hint_select_file">पहले डिवाइस फ़ाइल या सैंपल पर्ची कार्ड चुनें</string>
+    <string name="rx_confirm_hint_checklist">आगे बढ़ने के लिए सभी 4 बिंदु चुनें (%1$d/4)</string>
+    <string name="rx_snackbar_saved">पर्ची लोकल में सत्यापित हुई</string>
+    <string name="rx_snackbar_removed">पर्ची हटाई गई</string>
 </resources>

@@ -374,7 +374,7 @@ object DelhiSeedData {
     val products: List<Product> = listOf(
         // === Central Delhi — Beverages ===
         foodProduct("p-chai-flask", "v-cd-chai", "Masala Chai Flask", "मसाला चाय फ़्लास्क", "Hot cardamom ginger tea in spill-proof travel cup", "अदरक-इलायची गरम चाय, लीक-प्रूफ़ कप में", VendorCategory.BEVERAGES, 59.0, 69.0, "250 ml flask", "250 मिली फ़्लास्क", true, "4 min", listOf("chai", "hot", "under99", "express")),
-        foodProduct("p-cold-coffee", "v-cd-chai", "Classic Cold Coffee", "क्लासिक कोल्ड कॉफ़ी", "Chilled strong filter cold coffee, capped straw", "ठंडी स्ट्रॉन्ग कॉफ़ी, सीलबंद स्ट्रॉ के साथ", VendorCategory.BEVERAGES, 89.0, 110.0, "300 ml bottle", "300 मिली बोतल", true, "4 min", listOf("coffee", "cold", "under99", "express")),
+        foodProduct("p-cold-coffee", "v-cd-chai", "Classic Cold Coffee", "क्लासिक कोल्ड कॉफ़ी", "Chilled strong filter cold coffee, capped straw", "ठंडी स्ट्रॉन्ग कॉफ़ी, सीलबंद स्ट्रॉ के साथ", VendorCategory.BEVERAGES, 89.0, 110.0, "300 ml bottle", "300 मिली बोतल", true, "4 min", listOf("coffee", "cold", "under99", "express"), unitCount = 1, unitLabel = "bottle"),
         foodProduct("p-nimbu-pani", "v-cd-chai", "Salted Nimbu Soda", "नमकीन नींबू सोडा", "Fresh lime, black salt & soda for peak Delhi heat", "गर्मी में राहत के लिए ताज़ा नींबू व काला नमक सोडा", VendorCategory.BEVERAGES, 49.0, 55.0, "300 ml cup", "300 मिली कप", true, "3 min", listOf("lemon", "cold", "under99", "hydrating")),
         foodProduct("p-bun-maska", "v-cd-chai", "Toasted Bun Maska", "टोस्टेड बन मस्का", "Soft Irani-style bun layered with salted butter", "सॉफ़्ट बन पर मक्खन की भरपूर परत", VendorCategory.SNACKS, 49.0, 60.0, "1 piece", "1 पीस", true, "4 min", listOf("chai-pair", "under99", "quick")),
 
@@ -494,8 +494,8 @@ object DelhiSeedData {
         otcProduct("p-sr-ors", "v-sr-meds", "Electral ORS Ready Drink", "इलेक्ट्रल ORS रेडी ड्रिंक", "Chilled ready-to-drink apple ORS tetra pack", "तुरंत पीने के लिए ठंडा एप्पल ORS पैक", 35.0, 40.0, "200 ml tetra pack", "200 मिली पैक", "Oral Rehydration Salts", 1, "pack", "2027-11-30", 7, listOf("ors", "cold", "under99")),
         otcProduct("p-sr-para", "v-sr-meds", "Paracetamol 500mg Strip", "पैरासिटामोल 500mg स्ट्रिप", "Standard fever & body-ache relief strip", "बुख़ार व बदन दर्द में राहत", 18.0, 22.0, "Strip of 10 tablets", "10 गोलियों की स्ट्रिप", "Paracetamol 500mg", 10, "tab", "2028-06-30", 7, listOf("fever", "under99")),
         rxProduct("p-sr-novaclav", "v-sr-meds", "Novaclav 625", "नोवाक्लैव 625", "Same-salt generic antibiotic strip · Valid Rx required", "समान सॉल्ट जेनेरिक एंटीबायोटिक · वैध पर्ची ज़रूरी", 121.0, 145.0, "Strip of 10 tablets", "10 गोलियों की स्ट्रिप", "Amoxycillin 500mg + Clavulanic Acid 125mg", "amoxy-clav-625", 10, "tab", "2028-08-31", 7, true, listOf("rx", "generic", "nppa")),
-        foodProduct("p-sr-mango-shake", "v-sr-drinks", "Alphonso Mango Shake", "अल्फ़ांसो मैंगो शेक", "Thick chilled mango shake in spill-safe bottle", "गाढ़ा ठंडा मैंगो शेक, सुरक्षित बोतल में", VendorCategory.BEVERAGES, 95.0, 115.0, "300 ml bottle", "300 मिली बोतल", true, "3 min", listOf("mango", "cold", "under99")),
-        foodProduct("p-sr-buttermilk", "v-sr-drinks", "Masala Chaas Bottle", "मसाला छाछ बोतल", "Roasted jeera spiced curd drink", "भुने जीरे वाली ठंडी मसाला छाछ", VendorCategory.BEVERAGES, 49.0, 55.0, "250 ml bottle", "250 मिली बोतल", true, "2 min", listOf("chaas", "cold", "under99")),
+        foodProduct("p-sr-mango-shake", "v-sr-drinks", "Alphonso Mango Shake", "अल्फ़ांसो मैंगो शेक", "Thick chilled mango shake in spill-safe bottle", "गाढ़ा ठंडा मैंगो शेक, सुरक्षित बोतल में", VendorCategory.BEVERAGES, 95.0, 115.0, "300 ml bottle", "300 मिली बोतल", true, "3 min", listOf("mango", "cold", "under99"), unitCount = 1, unitLabel = "bottle"),
+        foodProduct("p-sr-buttermilk", "v-sr-drinks", "Masala Chaas Bottle", "मसाला छाछ बोतल", "Roasted jeera spiced curd drink", "भुने जीरे वाली ठंडी मसाला छाछ", VendorCategory.BEVERAGES, 49.0, 55.0, "250 ml bottle", "250 मिली बोतल", true, "2 min", listOf("chaas", "cold", "under99"), unitCount = 1, unitLabel = "bottle"),
         foodProduct("p-sr-poha", "v-sr-snacks", "Indori Poha Cup", "इंदौरी पोहा कप", "Warm lemon sev poha with spoon included", "गरम नींबू सेव पोहा, चम्मच सहित", VendorCategory.SNACKS, 79.0, 95.0, "250 g cup", "250 ग्राम कप", true, "6 min", listOf("poha", "hot", "under99")),
         foodProduct("p-sr-kachori", "v-sr-snacks", "Khasta Dal Kachori", "खस्ता दाल कचौड़ी", "Crisp moong dal kachori with tangy chutney", "खस्ता मूंग दाल कचौड़ी व चटनी", VendorCategory.SNACKS, 65.0, 80.0, "2 pieces", "2 पीस", true, "6 min", listOf("hot", "under99")),
         essentialsProduct("p-sr-mask", "v-sr-essentials", "N95 Pollution Mask", "N95 प्रदूषण मास्क", "Sealed 5-layer respirator for Delhi traffic smog", "दिल्ली ट्रैफिक धुएँ के लिए सीलबंद 5-लेयर मास्क", 79.0, 120.0, "1 sealed mask", "1 सीलबंद मास्क", "2 min", listOf("mask", "under99", "pollution")),
@@ -504,7 +504,7 @@ object DelhiSeedData {
 
         // === East / ITO Corridor Items ===
         foodProduct("p-ei-kulhad-chai", "v-ei-chai", "Kulhad Ginger Chai", "कुल्हड़ अदरक चाय", "Strong boiled masala tea served in safe lid cup", "तेज़ अदरक मसाला चाय, सुरक्षित ढक्कन कप में", VendorCategory.BEVERAGES, 55.0, 65.0, "220 ml cup", "220 मिली कप", true, "4 min", listOf("chai", "hot", "under99")),
-        foodProduct("p-ei-sattu", "v-ei-chai", "Chilled Sattu Cooler", "ठंडा सत्तू कूलर", "Protein-rich roasted gram lime cooler", "प्रोटीन से भरपूर भुना चना सत्तू नींबू ड्रिंक", VendorCategory.BEVERAGES, 59.0, 70.0, "300 ml bottle", "300 मिली बोतल", true, "3 min", listOf("healthy", "cold", "under99")),
+        foodProduct("p-ei-sattu", "v-ei-chai", "Chilled Sattu Cooler", "ठंडा सत्तू कूलर", "Protein-rich roasted gram lime cooler", "प्रोटीन से भरपूर भुना चना सत्तू नींबू ड्रिंक", VendorCategory.BEVERAGES, 59.0, 70.0, "300 ml bottle", "300 मिली बोतल", true, "3 min", listOf("healthy", "cold", "under99"), unitCount = 1, unitLabel = "bottle"),
         foodProduct("p-ei-bread-pakora", "v-ei-snacks", "Paneer Bread Pakora", "पनीर ब्रेड पकोड़ा", "Crisp paneer-stuffed slice with green dip", "पनीर भरा कुरकुरा ब्रेड पकोड़ा व चटनी", VendorCategory.SNACKS, 69.0, 80.0, "2 halves", "2 पीस", true, "5 min", listOf("hot", "under99")),
         foodProduct("p-ei-chana-chaat", "v-ei-snacks", "Roasted Chana Mix", "भुना चना मसाला मिक्स", "No-spill crunchy protein trail cup", "बिना बिखरे खाने वाला क्रंची चना मिक्स", VendorCategory.SNACKS, 49.0, 60.0, "100 g cup", "100 ग्राम कप", true, "3 min", listOf("healthy", "under99", "mess-free")),
         otcProduct("p-ei-antacid", "v-ei-meds", "Quick Eno Cooling Pack", "क्विक इनो कूलिंग पैक", "Fizzing antacid relief for sudden acidity", "अचानक एसिडिटी के लिए झटपट राहत", 30.0, 36.0, "3 sachets", "3 पैकेट", "Sodium Bicarbonate + Citric Acid", 3, "sachet", "2028-05-31", 7, listOf("acidity", "under99")),
@@ -562,6 +562,8 @@ object DelhiSeedData {
         prepLabel: String,
         tags: List<String>,
         inStock: Boolean = true,
+        unitCount: Int? = null,
+        unitLabel: String? = null,
     ): Product = Product(
         id = id,
         vendorId = vendorId,
@@ -582,8 +584,8 @@ object DelhiSeedData {
         isNppaRegulated = false,
         saltComposition = null,
         genericGroupId = null,
-        unitCount = null,
-        unitLabel = null,
+        unitCount = unitCount,
+        unitLabel = unitLabel,
         expiryDateIso = null,
         returnPolicyDays = null,
         tags = tags,

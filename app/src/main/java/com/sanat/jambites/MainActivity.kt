@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
             val language by localeController.currentLanguage.collectAsState()
             val cachedVendors by appShellViewModel.cachedVendors.collectAsState()
             val cachedProducts by appShellViewModel.cachedProducts.collectAsState()
+            val activeCorridorId by appShellViewModel.activeCorridorId.collectAsState()
             val prefs = prefsOrNull ?: UserPreferences()
 
             // Lock the initial route after DataStore emits once so SafetyGate never flashes
@@ -55,6 +56,7 @@ class MainActivity : AppCompatActivity() {
                         JambitesAppShell(
                             startDestination = startRoute,
                             cartCountFlow = appShellViewModel.totalCartCount,
+                            activeCorridorId = activeCorridorId,
                             cachedVendors = cachedVendors,
                             cachedProducts = cachedProducts,
                             language = language,

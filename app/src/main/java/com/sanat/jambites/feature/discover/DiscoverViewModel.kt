@@ -10,6 +10,7 @@ import com.sanat.jambites.domain.repository.CatalogRepository
 import com.sanat.jambites.domain.repository.CorridorRepository
 import com.sanat.jambites.domain.repository.PreferencesRepository
 import com.sanat.jambites.domain.search.SearchMatcher
+import com.sanat.jambites.domain.util.VendorEtaCalculator
 import com.sanat.jambites.feature.catalog.etaRangeMinutes
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
@@ -47,11 +48,14 @@ class DiscoverViewModel(
     fun seedFromCache(
         products: List<Product>,
         vendors: List<Vendor>,
+        activeCorridorId: String,
     ) {
         if (cacheSeeded || products.isEmpty() || vendors.isEmpty()) return
         cacheSeeded = true
         val current = _uiState.value
         if (!current.isLoading) return
+        val vendorsById = vendors.associateBy { it.id }
+        val filters = filterState.value
         val under99 = products
             .filter { it.inStock && it.priceInr <= 99.0 }
             .sortedWith(
@@ -61,10 +65,22 @@ class DiscoverViewModel(
             .take(10)
         _uiState.value = current.copy(
             isLoading = false,
+            activeCorridorId = activeCorridorId,
             under99Shelf = under99,
-            matchingItems = products,
-            matchingVendors = vendors,
-            vendorsById = vendors.associateBy { it.id },
+            matchingItems = filterAndSortProducts(
+                products = products,
+                vendorsById = vendorsById,
+                filters = filters,
+                preserveRelevanceOrder = false,
+            ),
+            matchingVendors = filterAndSortVendors(
+                vendors = vendors,
+                products = products,
+                activeCorridorId = activeCorridorId,
+                filters = filters,
+                preserveRelevanceOrder = false,
+            ),
+            vendorsById = vendorsById,
         )
     }
 
@@ -73,7 +89,7 @@ class DiscoverViewModel(
             corridorRepository.ensureSeeded()
 
             val debouncedQueryFlow = rawQuery
-                .debounce(200L)
+                .debounce { query -> if (query.isEmpty()) 0L else 200L }
                 .distinctUntilChanged()
 
             combine(
@@ -285,7 +301,8 @@ class DiscoverViewModel(
         return when (filters.sort) {
             DiscoverSort.FASTEST -> filtered.sortedWith(
                 compareBy<Product> { if (it.inStock) 0 else 1 }
-                    .thenBy { vendorsById[it.vendorId]?.prepTimeMinutes ?: Int.MAX_VALUE }
+                    .thenBy { vendorsById[it.vendorId]?.let { v -> VendorEtaCalculator.etaRange(v).first } ?: Int.MAX_VALUE }
+                    .thenBy { vendorsById[it.vendorId]?.let { v -> VendorEtaCalculator.etaRange(v).second } ?: Int.MAX_VALUE }
                     .thenBy { vendorsById[it.vendorId]?.distanceAheadMeters ?: Int.MAX_VALUE },
             )
             DiscoverSort.NEAREST -> filtered.sortedWith(
@@ -331,7 +348,8 @@ class DiscoverViewModel(
             DiscoverSort.FASTEST -> filtered.sortedWith(
                 compareBy<Vendor> { if (it.isOpen) 0 else 1 }
                     .thenBy { if (it.corridorId == activeCorridorId) 0 else 1 }
-                    .thenBy { it.prepTimeMinutes }
+                    .thenBy { VendorEtaCalculator.etaRange(it).first }
+                    .thenBy { VendorEtaCalculator.etaRange(it).second }
                     .thenBy { it.distanceAheadMeters },
             )
             DiscoverSort.NEAREST -> filtered.sortedWith(

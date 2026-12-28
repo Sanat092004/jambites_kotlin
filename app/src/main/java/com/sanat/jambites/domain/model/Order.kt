@@ -88,6 +88,20 @@ data class OrderItemSnapshot(
     val isPrescriptionRequired: Boolean,
 )
 
+data class OrderItem(
+    val id: String,
+    val orderId: String,
+    val productId: String,
+    val vendorId: String,
+    val corridorId: String,
+    val category: VendorCategory,
+    val tags: List<String>,
+    val qty: Int,
+    val unitPriceInr: Double,
+    val completedAtEpochMs: Long?,
+    val status: OrderStage,
+)
+
 data class OrderEvent(
     val id: String,
     val orderId: String,
@@ -118,6 +132,7 @@ data class Order(
     val createdAtEpochMs: Long,
     val updatedAtEpochMs: Long,
     val events: List<OrderEvent> = emptyList(),
+    val dynamicHandoffEnabled: Boolean = true,
     val tipInr: Int = 0,
     val ratingStars: Int? = null,
 )

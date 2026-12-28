@@ -364,4 +364,115 @@
     <string name="pdp_vendor_meta_format">%1$s ahead · %2$d–%3$d min</string>
     <string name="pdp_action_switched_generic">Switched</string>
     <string name="pdp_rx_required_full">Prescription required</string>
+
+    <!-- Phase 5 Split-Dispatch Cart -->
+    <string name="cart_title">Your Cart</string>
+    <string name="cart_empty_title">Your cart is empty</string>
+    <string name="cart_empty_body">Add snacks, chilled drinks, or OTC/Rx essentials from vendors ahead on your corridor.</string>
+    <string name="cart_empty_cta">Browse Corridor Items</string>
+    <string name="cart_section_food_dispatch">Food &amp; Bev Dispatch</string>
+    <string name="cart_section_pharmacy_dispatch">Pharmacy Dispatch</string>
+    <string name="cart_eta_2w_format">2W %1$d–%2$d min</string>
+    <string name="cart_group_subtotal_food">Food &amp; Essentials subtotal</string>
+    <string name="cart_group_subtotal_pharmacy">Pharmacy subtotal</string>
+
+    <string name="cart_rx_banner_title">Prescription required to checkout</string>
+    <string name="cart_rx_banner_body">One or more medicines in your cart need a verified local prescription (all 4 checklist points checked).</string>
+    <string name="cart_rx_attach_action">Attach Prescription</string>
+    <string name="cart_rx_remove_action">Remove Rx item</string>
+    <string name="cart_rx_verified_title">Prescription verified locally (4/4)</string>
+    <string name="cart_rx_verified_subtitle">%1$s · Stored on-device only</string>
+    <string name="cart_rx_change_action">View</string>
+
+    <string name="cart_addons_title">Quick Corridor Add-Ons</string>
+    <string name="cart_addons_subtitle">Fast-grab hydration, tissues &amp; bites</string>
+
+    <string name="cart_apply_coupon_title">Apply Coupon</string>
+    <string name="cart_coupons_available_format">%1$d unlocked · View JAMFREE, COMMUTER25, FIRSTSTRIP</string>
+    <string name="cart_coupon_applied_format">%1$s applied</string>
+    <string name="cart_coupon_saving_format">Saving %1$s on this order</string>
+    <string name="cart_coupon_remove">Remove</string>
+    <string name="cart_coupon_apply">Apply</string>
+    <string name="cart_coupon_unlocked">Unlocked</string>
+    <string name="cart_coupon_locked">Locked</string>
+    <string name="cart_coupon_save_preview_format">Save %1$s with this coupon</string>
+    <string name="cart_coupon_jamfree_already_free">Free delivery is already unlocked above ₹99</string>
+    <string name="cart_coupons_sheet_title">Coupons &amp; Offers</string>
+    <string name="cart_coupons_sheet_subtitle">Transparent criteria · Instant demo preview</string>
+
+    <string name="cart_spotter_title">Vehicle Spotter &amp; Delivery PIN</string>
+    <string name="cart_spotter_plate_format">Plate •••• %1$s</string>
+    <string name="cart_spotter_pin_format">PIN %1$s</string>
+    <string name="cart_spotter_edit">Edit</string>
+    <string name="cart_dynamic_handoff_title">Allow Dynamic Jam-Clear Handoff</string>
+    <string name="cart_dynamic_handoff_subtitle">Suggest a safe lay-by ahead if traffic moves &gt;300 m</string>
+
+    <string name="cart_bill_title">Bill Details</string>
+    <string name="cart_bill_item_total">Item Total</string>
+    <string name="cart_bill_mrp_savings">MRP Savings</string>
+    <string name="cart_bill_generic_savings">Generic Substitute Savings</string>
+    <string name="cart_bill_packaging">Food Packaging Charge</string>
+    <string name="cart_bill_packaging_waived">Food Packaging (Waived)</string>
+    <string name="cart_bill_delivery">2W Delivery Fee</string>
+    <string name="cart_bill_delivery_coupon">2W Delivery Fee (JAMFREE)</string>
+    <string name="cart_bill_small_cart_format">Small-Cart Fee (under %1$s)</string>
+    <string name="cart_bill_platform_fee">Platform Fee</string>
+    <string name="cart_bill_surge_demo">Demo Rain / Peak Surge Fee</string>
+    <string name="cart_bill_coupon_format">Coupon Discount (%1$s)</string>
+    <string name="cart_bill_gst_demo">Estimated GST (Demo estimate)</string>
+    <string name="cart_bill_free">FREE</string>
+    <string name="cart_bill_grand_total">Grand Total</string>
+    <string name="cart_bill_transparent_note">All charges shown upfront — zero hidden fees. GST &amp; fees are illustrative demo estimates.</string>
+    <string name="cart_price_info_sheet_title">Price Info &amp; Fee Breakdown</string>
+    <string name="cart_price_info_sheet_body">Every charge in this offline demo is calculated transparently from PricingConfig.kt before you tap Place Order.</string>
+
+    <string name="cart_payment_title">Payment Mode</string>
+    <string name="cart_payment_demo_banner">Demo checkout — no real money charged</string>
+    <string name="cart_payment_upi">UPI (Simulated)</string>
+    <string name="cart_payment_card">Card (Simulated)</string>
+    <string name="cart_payment_cod">Cash on Delivery</string>
+
+    <string name="cart_safety_checkbox_label">I\'m a passenger or safely parked before placing this order.</string>
+    <string name="cart_place_order_cta">Place Order</string>
+    <string name="cart_place_blocked_rx">Attach valid Rx to continue</string>
+    <string name="cart_place_blocked_safety">Confirm safety check above</string>
+    <string name="cart_place_ready_hint">Simulated checkout · Instant tracking</string>
+
+    <string name="cart_snackbar_coupon_applied">Coupon %1$s applied</string>
+    <string name="cart_snackbar_coupon_removed">Coupon %1$s removed</string>
+    <string name="cart_snackbar_rx_removed">Rx items removed from cart</string>
+
+    <!-- Phase 5 Local-Only 4-Point Rx Upload -->
+    <string name="rx_screen_title">Upload Prescription</string>
+    <string name="rx_privacy_title">100% On-Device Privacy</string>
+    <string name="rx_privacy_body">Prescription files stay strictly on this phone inside local storage. Nothing is uploaded to any server.</string>
+    <string name="rx_source_device_title">Option 1 · Choose a file from this device</string>
+    <string name="rx_source_device_subtitle">Supports JPG, PNG, or PDF · Maximum size 10 MB</string>
+    <string name="rx_pick_file_cta">Select JPG / PNG / PDF</string>
+    <string name="rx_source_samples_title">Option 2 · Try a Sample Rx (Offline Demo)</string>
+    <string name="rx_source_samples_subtitle">Local vector artwork stamped SAMPLE ONLY — no real patient data.</string>
+    <string name="rx_preview_selected_label">Selected Prescription Preview</string>
+    <string name="rx_preview_pdf_meta_format">PDF document · %1$s</string>
+    <string name="rx_blur_warning_note">Blurry demo sample — verify readability before confirming all 4 points.</string>
+    <string name="rx_replace_action">Replace</string>
+    <string name="rx_remove_action">Remove</string>
+    <string name="rx_error_too_large">File exceeds the 10 MB limit. Please pick a smaller image or PDF.</string>
+    <string name="rx_error_unsupported_mime">Unsupported file type. Choose JPG, PNG, or PDF only.</string>
+    <string name="rx_error_read_failed">Couldn\'t read file metadata. Please try another file or a sample Rx.</string>
+    <string name="rx_checklist_title">4-Point Validity Checklist</string>
+    <string name="rx_checklist_subtitle">Confirm all 4 points are clearly visible before returning to cart.</string>
+    <string name="rx_check_doctor_title">Doctor Details</string>
+    <string name="rx_check_doctor_desc">Name, registration number, and clinic/hospital stamp</string>
+    <string name="rx_check_date_title">Date of Prescription</string>
+    <string name="rx_check_date_desc">Prescription date is readable and recent</string>
+    <string name="rx_check_patient_title">Patient Details</string>
+    <string name="rx_check_patient_desc">Patient name and age clearly listed</string>
+    <string name="rx_check_medicine_title">Medicine Details</string>
+    <string name="rx_check_medicine_desc">Drug name, strength, dosage, and strip count legible</string>
+    <string name="rx_full_strip_notice">Full-strip dispensing notice: Licensed partner pharmacies only dispense complete sealed strips or original manufacturer packs.</string>
+    <string name="rx_confirm_cta">Confirm &amp; Return to Cart</string>
+    <string name="rx_confirm_hint_select_file">Select a device file or sample Rx card first</string>
+    <string name="rx_confirm_hint_checklist">Check all 4 validity points to continue (%1$d/4)</string>
+    <string name="rx_snackbar_saved">Prescription verified locally</string>
+    <string name="rx_snackbar_removed">Prescription removed</string>
 </resources>

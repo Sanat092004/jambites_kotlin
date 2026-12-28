@@ -9,6 +9,7 @@ import com.sanat.jambites.data.local.CorridorDao
 import com.sanat.jambites.data.local.CorridorGeoJsonLoader
 import com.sanat.jambites.data.local.OrderDao
 import com.sanat.jambites.data.local.OrderEventEntity
+import com.sanat.jambites.data.local.OrderItemEntity
 import com.sanat.jambites.data.local.RxDao
 import com.sanat.jambites.data.local.toDomain
 import com.sanat.jambites.data.local.toEntity
@@ -288,6 +289,7 @@ class OrderRepositoryImpl(
         paymentMethod: String,
         spotterProfile: VehicleSpotterProfile,
         rxAttachmentId: String?,
+        dynamicHandoffEnabled: Boolean,
     ): DataResult<Order> {
         if (simulationController.consumeSimulatedError()) {
             return DataResult.Failure(
@@ -324,6 +326,21 @@ class OrderRepositoryImpl(
             noteHi = "${corridor.nameHi} रूट पर ऑर्डर दर्ज हुआ (डेमो)।",
             timestampEpochMs = now,
         )
+        val orderItems = cartItems.map { item ->
+            OrderItemEntity(
+                id = "${orderId}_${item.product.id}",
+                orderId = orderId,
+                productId = item.product.id,
+                vendorId = item.vendor.id,
+                corridorId = corridor.id,
+                category = item.product.category,
+                tags = item.product.tags,
+                qty = item.quantity,
+                unitPriceInr = item.product.priceInr,
+                completedAtEpochMs = null,
+                status = OrderStage.PLACED,
+            )
+        }
         val order = Order(
             id = orderId,
             corridorId = corridor.id,
@@ -345,8 +362,9 @@ class OrderRepositoryImpl(
             createdAtEpochMs = now,
             updatedAtEpochMs = now,
             events = listOf(initialEvent.toDomain()),
+            dynamicHandoffEnabled = dynamicHandoffEnabled,
         )
-        orderDao.placeOrderAtomic(order.toEntity(), initialEvent)
+        orderDao.placeOrderAtomic(order.toEntity(), orderItems, initialEvent)
         return DataResult.Success(order)
     }
 
@@ -358,16 +376,20 @@ class OrderRepositoryImpl(
         noteHi: String,
     ) {
         val now = System.currentTimeMillis()
-        orderDao.updateOrderProgress(orderId, stage, rider, now)
-        orderDao.insertEvent(
-            OrderEventEntity(
-                id = UUID.randomUUID().toString(),
-                orderId = orderId,
-                stage = stage,
-                noteEn = noteEn,
-                noteHi = noteHi,
-                timestampEpochMs = now,
-            ),
+        val event = OrderEventEntity(
+            id = UUID.randomUUID().toString(),
+            orderId = orderId,
+            stage = stage,
+            noteEn = noteEn,
+            noteHi = noteHi,
+            timestampEpochMs = now,
+        )
+        orderDao.updateOrderProgressWithItems(
+            orderId = orderId,
+            stage = stage,
+            rider = rider,
+            event = event,
+            updatedAtEpochMs = now,
         )
     }
 
@@ -419,6 +441,8 @@ class PreferencesRepositoryImpl(
     override suspend fun setSimulatedSurgeEnabled(enabled: Boolean) = store.setSimulatedSurgeEnabled(enabled)
 
     override suspend fun setOfflineRadarForced(forced: Boolean) = store.setOfflineRadarForced(forced)
+
+    override suspend fun setDynamicJamClearHandoff(enabled: Boolean) = store.setDynamicJamClearHandoff(enabled)
 
     override suspend fun setUserProgress(waypointIndex: Int, movedMeters: Int) =
         store.setUserProgress(waypointIndex, movedMeters)

@@ -75,10 +75,12 @@ import com.sanat.jambites.core.designsystem.theme.tabular
 import com.sanat.jambites.core.i18n.AppLanguage
 import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.model.Vendor
+import com.sanat.jambites.feature.cart.CartRoute
 import com.sanat.jambites.feature.catalog.ProductDetailRoute
 import com.sanat.jambites.feature.catalog.VendorDetailRoute
 import com.sanat.jambites.feature.corridor.CorridorHomeRoute
 import com.sanat.jambites.feature.discover.DiscoverRoute
+import com.sanat.jambites.feature.rx.RxUploadRoute
 import com.sanat.jambites.feature.safety.SafetyGateRoute
 import kotlinx.coroutines.flow.StateFlow
 
@@ -99,6 +101,7 @@ private val TopLevelTabs = listOf(
 fun JambitesAppShell(
     startDestination: JambitesRoute,
     cartCountFlow: StateFlow<Int>,
+    activeCorridorId: String,
     cachedVendors: List<Vendor>,
     cachedProducts: List<Product>,
     language: AppLanguage,
@@ -177,9 +180,11 @@ fun JambitesAppShell(
 
     val snackbarBottomOffset by animateDpAsState(
         targetValue = when {
+            currentKey is JambitesRoute.CartCheckout && totalCartCount > 0 -> bottomBarOverlayHeight + 88.dp
             showBottomBar -> bottomBarOverlayHeight + 16.dp
             currentKey is JambitesRoute.VendorDetail && totalCartCount > 0 -> 82.dp
             currentKey is JambitesRoute.ProductDetail -> 76.dp
+            currentKey is JambitesRoute.RxUpload -> 92.dp
             else -> 16.dp
         },
         animationSpec = tween(220),
@@ -245,6 +250,7 @@ fun JambitesAppShell(
                             bottomBarPadding = topLevelBottomPadding,
                             cachedProducts = cachedProducts,
                             cachedVendors = cachedVendors,
+                            activeCorridorId = activeCorridorId,
                             onOpenVendor = { vendorId ->
                                 dismissSnackbarNow()
                                 backStack.add(JambitesRoute.VendorDetail(vendorId))
@@ -307,31 +313,41 @@ fun JambitesAppShell(
                     }
 
                     entry<JambitesRoute.CartCheckout> {
-                        UpcomingPhasePlaceholder(
-                            title = stringResource(R.string.tab_cart),
-                            phaseNote = stringResource(R.string.placeholder_phase_5_note),
-                            detail = stringResource(R.string.placeholder_cart_count_format, totalCartCount),
-                            contentPadding = topLevelBottomPadding,
-                            canNavigateBack = false,
-                            onBack = {},
-                            onGoCorridor = { navigateTopLevel(JambitesRoute.CorridorHome) },
+                        CartRoute(
+                            language = language,
+                            snackbarHostState = snackbarHostState,
+                            bottomBarPadding = topLevelBottomPadding,
+                            onOpenDiscover = { openDiscover(initialCategory = null, initialQuery = "") },
+                            onOpenProduct = { productId ->
+                                dismissSnackbarNow()
+                                backStack.add(JambitesRoute.ProductDetail(productId))
+                            },
+                            onOpenRxUpload = {
+                                dismissSnackbarNow()
+                                backStack.add(JambitesRoute.RxUpload)
+                            },
+                            onEditSpotter = { navigateTopLevel(JambitesRoute.ProfileSpotter) },
+                            onOrderPlaced = { orderId ->
+                                dismissSnackbarNow()
+                                backStack.add(JambitesRoute.OrderTracking(orderId))
+                            },
                         )
                     }
 
                     entry<JambitesRoute.RxUpload> {
-                        UpcomingPhasePlaceholder(
-                            title = stringResource(R.string.placeholder_rx_title),
-                            phaseNote = stringResource(R.string.placeholder_phase_5_note),
-                            detail = null,
-                            contentPadding = PaddingValues(bottom = 24.dp),
-                            canNavigateBack = backStack.size > 1,
+                        RxUploadRoute(
+                            snackbarHostState = snackbarHostState,
                             onBack = {
                                 if (backStack.size > 1) {
                                     dismissSnackbarNow()
                                     backStack.removeAt(backStack.lastIndex)
                                 }
                             },
-                            onGoCorridor = { navigateTopLevel(JambitesRoute.CorridorHome) },
+                            onConfirmedReturn = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
+                            },
                         )
                     }
 

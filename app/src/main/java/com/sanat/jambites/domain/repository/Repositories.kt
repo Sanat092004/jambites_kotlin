@@ -71,6 +71,7 @@ interface OrderRepository {
         paymentMethod: String,
         spotterProfile: VehicleSpotterProfile,
         rxAttachmentId: String?,
+        dynamicHandoffEnabled: Boolean = true,
     ): DataResult<Order>
     suspend fun updateOrderProgress(
         orderId: String,
@@ -101,6 +102,7 @@ interface PreferencesRepository {
     suspend fun setSimulatedJamEnabled(enabled: Boolean)
     suspend fun setSimulatedSurgeEnabled(enabled: Boolean)
     suspend fun setOfflineRadarForced(forced: Boolean)
+    suspend fun setDynamicJamClearHandoff(enabled: Boolean)
     suspend fun setUserProgress(waypointIndex: Int, movedMeters: Int)
     suspend fun resetDemoFlags()
 }

@@ -116,6 +116,9 @@ interface CatalogDao {
     @Query("UPDATE products SET returnPolicyDays = :days WHERE id = :id")
     suspend fun updateProductReturnPolicy(id: String, days: Int?)
 
+    @Query("UPDATE products SET unitCount = :unitCount, unitLabel = :unitLabel WHERE id = :id")
+    suspend fun updateProductUnit(id: String, unitCount: Int?, unitLabel: String?)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPresetBundles(bundles: List<PresetBundleEntity>)
 }
@@ -182,11 +185,42 @@ interface OrderDao {
     @Query("SELECT * FROM order_events WHERE orderId = :orderId ORDER BY timestampEpochMs ASC")
     suspend fun getEventsForOrder(orderId: String): List<OrderEventEntity>
 
+    @Query("SELECT * FROM order_items WHERE orderId = :orderId")
+    fun observeOrderItems(orderId: String): Flow<List<OrderItemEntity>>
+
+    @Query(
+        """
+        SELECT * FROM order_items
+        WHERE corridorId = :corridorId
+          AND status = 'HANDED_OVER'
+          AND completedAtEpochMs IS NOT NULL
+        ORDER BY completedAtEpochMs DESC
+        """,
+    )
+    fun observeCompletedOrderItemsForCorridor(corridorId: String): Flow<List<OrderItemEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrder(order: OrderEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOrderItems(items: List<OrderItemEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertEvent(event: OrderEventEntity)
+
+    @Query(
+        """
+        UPDATE order_items
+        SET status = :status,
+            completedAtEpochMs = CASE WHEN :status = 'HANDED_OVER' THEN :completedAtEpochMs ELSE completedAtEpochMs END
+        WHERE orderId = :orderId
+        """,
+    )
+    suspend fun updateOrderItemsStatus(
+        orderId: String,
+        status: OrderStage,
+        completedAtEpochMs: Long?,
+    )
 
     @Query(
         """
@@ -245,10 +279,29 @@ interface OrderDao {
     @Transaction
     suspend fun placeOrderAtomic(
         order: OrderEntity,
+        orderItems: List<OrderItemEntity>,
         initialEvent: OrderEventEntity,
     ) {
         insertOrder(order)
+        insertOrderItems(orderItems)
         insertEvent(initialEvent)
         clearCartItemsInternal()
+    }
+
+    @Transaction
+    suspend fun updateOrderProgressWithItems(
+        orderId: String,
+        stage: OrderStage,
+        rider: RiderInfo?,
+        event: OrderEventEntity,
+        updatedAtEpochMs: Long,
+    ) {
+        updateOrderProgress(orderId, stage, rider, updatedAtEpochMs)
+        updateOrderItemsStatus(
+            orderId = orderId,
+            status = stage,
+            completedAtEpochMs = if (stage == OrderStage.HANDED_OVER) updatedAtEpochMs else null,
+        )
+        insertEvent(event)
     }
 }

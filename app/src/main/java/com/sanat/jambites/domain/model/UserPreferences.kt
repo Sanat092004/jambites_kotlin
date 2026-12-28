@@ -12,6 +12,7 @@ data class UserPreferences(
     val simulatedJamEnabled: Boolean = true,
     val simulatedSurgeEnabled: Boolean = false,
     val offlineRadarForced: Boolean = false,
+    val dynamicJamClearHandoff: Boolean = true,
     val userWaypointIndex: Int = 1,
     val userMovedMeters: Int = 0,
 ) {

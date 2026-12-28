@@ -39,6 +39,13 @@ class SeedDataManager(
             id = "p-water-1l",
             days = null,
         )
+        listOf("p-sr-buttermilk", "p-cold-coffee", "p-sr-mango-shake", "p-ei-sattu").forEach { bottleId ->
+            database.catalogDao().updateProductUnit(
+                id = bottleId,
+                unitCount = 1,
+                unitLabel = "bottle",
+            )
+        }
     }
 
     suspend fun resetDemoData() {

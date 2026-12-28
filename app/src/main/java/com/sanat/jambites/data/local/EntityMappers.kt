@@ -3,6 +3,7 @@ package com.sanat.jambites.data.local
 import com.sanat.jambites.domain.model.Corridor
 import com.sanat.jambites.domain.model.Order
 import com.sanat.jambites.domain.model.OrderEvent
+import com.sanat.jambites.domain.model.OrderItem
 import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.model.QuickBundle
 import com.sanat.jambites.domain.model.RxAttachment
@@ -196,6 +197,34 @@ fun OrderEvent.toEntity(): OrderEventEntity = OrderEventEntity(
     timestampEpochMs = timestampEpochMs,
 )
 
+fun OrderItemEntity.toDomain(): OrderItem = OrderItem(
+    id = id,
+    orderId = orderId,
+    productId = productId,
+    vendorId = vendorId,
+    corridorId = corridorId,
+    category = category,
+    tags = tags,
+    qty = qty,
+    unitPriceInr = unitPriceInr,
+    completedAtEpochMs = completedAtEpochMs,
+    status = status,
+)
+
+fun OrderItem.toEntity(): OrderItemEntity = OrderItemEntity(
+    id = id,
+    orderId = orderId,
+    productId = productId,
+    vendorId = vendorId,
+    corridorId = corridorId,
+    category = category,
+    tags = tags,
+    qty = qty,
+    unitPriceInr = unitPriceInr,
+    completedAtEpochMs = completedAtEpochMs,
+    status = status,
+)
+
 fun OrderEntity.toDomain(events: List<OrderEvent> = emptyList()): Order = Order(
     id = id,
     corridorId = corridorId,
@@ -217,6 +246,7 @@ fun OrderEntity.toDomain(events: List<OrderEvent> = emptyList()): Order = Order(
     createdAtEpochMs = createdAtEpochMs,
     updatedAtEpochMs = updatedAtEpochMs,
     events = events,
+    dynamicHandoffEnabled = dynamicHandoffEnabled,
     tipInr = tipInr,
     ratingStars = ratingStars,
 )
@@ -241,6 +271,7 @@ fun Order.toEntity(): OrderEntity = OrderEntity(
     rxAttachmentId = rxAttachmentId,
     createdAtEpochMs = createdAtEpochMs,
     updatedAtEpochMs = updatedAtEpochMs,
+    dynamicHandoffEnabled = dynamicHandoffEnabled,
     tipInr = tipInr,
     ratingStars = ratingStars,
 )

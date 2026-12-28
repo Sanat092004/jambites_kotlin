@@ -158,8 +158,43 @@ data class OrderEntity(
     val rxAttachmentId: String?,
     val createdAtEpochMs: Long,
     val updatedAtEpochMs: Long,
+    val dynamicHandoffEnabled: Boolean = true,
     val tipInr: Int,
     val ratingStars: Int?,
+)
+
+@Entity(
+    tableName = "order_items",
+    indices = [
+        Index("orderId"),
+        Index("productId"),
+        Index("vendorId"),
+        Index("corridorId"),
+        Index("category"),
+        Index("status"),
+        Index("completedAtEpochMs"),
+    ],
+    foreignKeys = [
+        ForeignKey(
+            entity = OrderEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["orderId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class OrderItemEntity(
+    @PrimaryKey val id: String,
+    val orderId: String,
+    val productId: String,
+    val vendorId: String,
+    val corridorId: String,
+    val category: VendorCategory,
+    val tags: List<String>,
+    val qty: Int,
+    val unitPriceInr: Double,
+    val completedAtEpochMs: Long?,
+    val status: OrderStage,
 )
 
 @Entity(

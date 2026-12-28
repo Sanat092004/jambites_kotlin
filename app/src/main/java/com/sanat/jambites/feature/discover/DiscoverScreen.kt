@@ -101,12 +101,13 @@ fun DiscoverRoute(
     modifier: Modifier = Modifier,
     cachedProducts: List<Product> = emptyList(),
     cachedVendors: List<com.sanat.jambites.domain.model.Vendor> = emptyList(),
+    activeCorridorId: String = com.sanat.jambites.domain.model.UserPreferences.DEFAULT_CORRIDOR_ID,
     viewModel: DiscoverViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    remember(cachedProducts.isNotEmpty(), cachedVendors.isNotEmpty()) {
-        viewModel.seedFromCache(cachedProducts, cachedVendors)
+    remember(cachedProducts.isNotEmpty(), cachedVendors.isNotEmpty(), activeCorridorId) {
+        viewModel.seedFromCache(cachedProducts, cachedVendors, activeCorridorId)
         true
     }
 

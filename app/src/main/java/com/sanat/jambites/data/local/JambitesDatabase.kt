@@ -12,10 +12,11 @@ import androidx.room.TypeConverters
         CartItemEntity::class,
         RxAttachmentEntity::class,
         OrderEntity::class,
+        OrderItemEntity::class,
         OrderEventEntity::class,
         PresetBundleEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(JambitesConverters::class)
