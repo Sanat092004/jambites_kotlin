@@ -168,6 +168,8 @@ class CartRepositoryImpl(
         }
     }
 
+    override fun observeTotalQuantity(): Flow<Int> = cartDao.observeTotalQuantity()
+
     override suspend fun addItem(product: Product, quantity: Int, note: String) {
         if (quantity <= 0) return
         val existing = cartDao.getCartItem(product.id)

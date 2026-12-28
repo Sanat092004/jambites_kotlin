@@ -3,6 +3,7 @@ package com.sanat.jambites.feature.corridor
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -22,6 +23,8 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Fastfood
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.LocalPharmacy
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.Icon
@@ -30,17 +33,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,11 +56,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.sanat.jambites.R
 import com.sanat.jambites.core.designsystem.theme.JambitesShapeTokens
 import com.sanat.jambites.core.designsystem.theme.JambitesSpacing
 import com.sanat.jambites.core.designsystem.theme.JambitesTheme
 import com.sanat.jambites.core.i18n.AppLanguage
+import com.sanat.jambites.core.i18n.LocalHostContext
 import com.sanat.jambites.core.util.JambitesFormat
 import com.sanat.jambites.domain.model.Corridor
 import com.sanat.jambites.domain.model.GeoPoint
@@ -70,10 +82,17 @@ import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.value.LineCap
 import org.maplibre.compose.expressions.value.LineJoin
+import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.layers.LineLayer
+import org.maplibre.compose.map.AndroidRenderMode
+import org.maplibre.compose.map.CameraConstraints
 import org.maplibre.compose.map.MapEvent
+import org.maplibre.compose.map.MapState
+import org.maplibre.compose.map.MapUiOptions
 import org.maplibre.compose.map.MaplibreMap
+import org.maplibre.compose.map.StyleLoadState
 import org.maplibre.compose.map.rememberMapState
+import org.maplibre.compose.map.renderMode
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.style.BaseStyle
@@ -89,6 +108,36 @@ import kotlin.math.abs
 const val OPEN_FREE_MAP_LIBERTY_URL = "https://tiles.openfreemap.org/styles/liberty"
 const val OPEN_FREE_MAP_DARK_URL = "https://tiles.openfreemap.org/styles/dark"
 private const val MAP_LOAD_TIMEOUT_MS = 6_500L
+private const val CORRIDOR_MIN_ZOOM = 11.5
+private const val CORRIDOR_MAX_ZOOM = 18.0
+private const val CORRIDOR_PAN_BUFFER_DEG = 0.025 // ~2.7 km around active corridor
+
+// Retains last settled framing per corridor across tab switches / Dark-mode style reloads.
+private object CorridorCameraMemory {
+    private val positions = mutableMapOf<String, CameraPosition>()
+
+    fun getValid(corridorId: String, maxBounds: BoundingBox): CameraPosition? {
+        val pos = positions[corridorId] ?: return null
+        return pos.takeIf { it.zoom >= CORRIDOR_MIN_ZOOM && isInsideBounds(it.target, maxBounds) }
+    }
+
+    fun put(corridorId: String, position: CameraPosition, maxBounds: BoundingBox) {
+        if (position.zoom >= CORRIDOR_MIN_ZOOM && isInsideBounds(position.target, maxBounds)) {
+            positions[corridorId] = position
+        }
+    }
+}
+
+private fun isInsideBounds(position: Position, bounds: BoundingBox): Boolean =
+    position.latitude in bounds.south..bounds.north &&
+        position.longitude in bounds.west..bounds.east
+
+private fun paddedMaxBounds(bounds: BoundingBox): BoundingBox = BoundingBox(
+    west = bounds.west - CORRIDOR_PAN_BUFFER_DEG,
+    south = bounds.south - CORRIDOR_PAN_BUFFER_DEG,
+    east = bounds.east + CORRIDOR_PAN_BUFFER_DEG,
+    north = bounds.north + CORRIDOR_PAN_BUFFER_DEG,
+)
 
 private sealed interface MapCallout {
     data class LayBy(val waypoint: RoadWaypoint) : MapCallout
@@ -118,25 +167,75 @@ fun CorridorMapView(
 ) {
     val colors = JambitesTheme.colors
     val styleUrl = if (colors.isDark) OPEN_FREE_MAP_DARK_URL else OPEN_FREE_MAP_LIBERTY_URL
+    val hostContext = LocalHostContext.current
     var activeCallout by remember(corridor.id) { mutableStateOf<MapCallout?>(null) }
+    val mapUiOptions = remember(colors.background) {
+        MapUiOptions(MapUiOptions.Standard) {
+            renderMode = AndroidRenderMode.Texture
+            loadColor = colors.background
+        }
+    }
 
+    // Keep MapState & OpenFreeMap style alive across corridor switches so Dark/Light tiles
+    // stay cached and crisp; only recreate the base style when switching Light <-> Dark.
     key(styleUrl) {
         val scope = rememberCoroutineScope()
-        var styleReady by remember { mutableStateOf(false) }
+        val lifecycleOwner = LocalLifecycleOwner.current
+        var styleLoadedEventSeen by remember { mutableStateOf(false) }
+        var resumeTick by remember { mutableIntStateOf(0) }
+        var styleLoadedTick by remember { mutableIntStateOf(0) }
+        var framedCorridorId by remember { mutableStateOf<String?>(null) }
+        var isPanEnabled by remember { mutableStateOf(false) }
+
+        DisposableEffect(lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    resumeTick++
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        }
 
         val routePoints = corridor.routeGeometry.ifEmpty {
             corridor.waypoints.map { GeoPoint(it.lat, it.lng) }
         }
 
         val bounds = remember(corridor.id, routePoints) { corridorBounds(routePoints, corridor.waypoints) }
+        val maxBounds = remember(bounds) { paddedMaxBounds(bounds) }
+        val cameraConstraints = remember(maxBounds) {
+            CameraConstraints(
+                minZoom = CORRIDOR_MIN_ZOOM,
+                maxZoom = CORRIDOR_MAX_ZOOM,
+                minPitch = 0.0,
+                maxPitch = 60.0,
+                boundingBox = maxBounds,
+            )
+        }
+        val mapInteractions = remember(isPanEnabled) {
+            MapInteractions(MapInteractions.Standard) {
+                camera {
+                    pan { enabled = isPanEnabled }
+                    zoom { enabled = isPanEnabled }
+                    rotate { enabled = isPanEnabled }
+                    tilt { enabled = isPanEnabled }
+                }
+            }
+        }
         val centerPosition = remember(bounds) {
             Position(
                 longitude = (bounds.west + bounds.east) / 2.0,
                 latitude = (bounds.south + bounds.north) / 2.0,
             )
         }
+        val initialCamera = remember(corridor.id, bounds, maxBounds) {
+            CorridorCameraMemory.getValid(corridor.id, maxBounds) ?: CameraPosition(
+                target = centerPosition,
+                zoom = estimateCorridorZoom(bounds),
+            )
+        }
         val fitPadding = remember {
-            DpPadding(left = 34.dp, top = 46.dp, right = 34.dp, bottom = 46.dp)
+            DpPadding(left = 42.dp, top = 54.dp, right = 42.dp, bottom = 48.dp)
         }
 
         val casingColor = if (colors.isDark) Color(0xFF0E1113) else Color(0xFFFFFFFF)
@@ -169,10 +268,7 @@ fun CorridorMapView(
 
         val mapState = rememberMapState(
             baseStyle = BaseStyle.Uri(styleUrl),
-            initialCameraPosition = CameraPosition(
-                target = centerPosition,
-                zoom = estimateCorridorZoom(bounds),
-            ),
+            initialCameraPosition = initialCamera,
             content = {
                 val outlineSource = rememberGeoJsonSource(data = GeoJsonData.Features(corridorOutlineCollection))
                 val clearSource = rememberGeoJsonSource(data = GeoJsonData.Features(clearSegments))
@@ -248,44 +344,85 @@ fun CorridorMapView(
             },
         )
 
-        // Frame corridor bounds comfortably when style becomes ready or corridor switches.
-        LaunchedEffect(corridor.id, styleReady) {
-            if (styleReady) {
-                runCatching {
-                    mapState.animateCameraToBounds(
+        val isStyleReady = styleLoadedEventSeen || mapState.style.loadState is StyleLoadState.Ready
+        val mapAlpha by animateFloatAsState(
+            targetValue = if (isStyleReady) 1f else 0f,
+            animationSpec = tween(durationMillis = 200),
+            label = "mapTileFadeIn",
+        )
+
+        // Frame camera strictly to the active corridor bounds whenever corridor changes or style loads.
+        // Wait for the real laid-out viewport so cameraForBounds/animateCameraToBounds never clips top/bottom pins.
+        LaunchedEffect(corridor.id, isStyleReady, styleLoadedTick) {
+            if (!isStyleReady) return@LaunchedEffect
+            val isCorridorSwitch = framedCorridorId != null && framedCorridorId != corridor.id
+            if (framedCorridorId == corridor.id && !isCorridorSwitch) return@LaunchedEffect
+
+            runCatching { mapState.awaitViewport() }
+            val saved = if (isCorridorSwitch) null else CorridorCameraMemory.getValid(corridor.id, maxBounds)
+            if (saved != null) {
+                mapState.setCameraPosition(saved)
+            } else {
+                val fitted = runCatching {
+                    mapState.cameraForBounds(
                         boundingBox = bounds,
                         fitPadding = fitPadding,
                     )
-                }.onFailure {
-                    mapState.setCameraPosition(
-                        CameraPosition(target = centerPosition, zoom = estimateCorridorZoom(bounds)),
-                    )
+                }.getOrNull()?.takeIf {
+                    it.zoom in CORRIDOR_MIN_ZOOM..CORRIDOR_MAX_ZOOM && isInsideBounds(it.target, maxBounds)
+                } ?: CameraPosition(
+                    target = centerPosition,
+                    zoom = estimateCorridorZoom(bounds),
+                )
+                if (isCorridorSwitch) {
+                    runCatching {
+                        mapState.animateCameraToBounds(
+                            boundingBox = bounds,
+                            fitPadding = fitPadding,
+                        )
+                    }.onFailure {
+                        mapState.setCameraPosition(fitted)
+                    }
+                } else {
+                    mapState.setCameraPosition(fitted)
                 }
+                CorridorCameraMemory.put(corridor.id, fitted, maxBounds)
+            }
+            framedCorridorId = corridor.id
+        }
+
+        // Persist user-settled camera position strictly inside active corridor maxBounds.
+        LaunchedEffect(mapState.isCameraMoving, corridor.id, isStyleReady) {
+            if (isStyleReady && !mapState.isCameraMoving && framedCorridorId == corridor.id) {
+                CorridorCameraMemory.put(corridor.id, mapState.cameraPosition, maxBounds)
             }
         }
 
-        // Localize OpenFreeMap symbol labels to Hindi (name:hi -> name:en -> name) or English safely.
-        LaunchedEffect(styleReady, styleUrl, language) {
-            if (!styleReady) return@LaunchedEffect
-            val localizedExpr = buildNameCoalesceExpression(language)
-            runCatching {
-                mapState.style.layers.forEach { layer ->
-                    if (layer.type != "symbol" || layer.id.startsWith("jambites-")) return@forEach
-                    runCatching {
-                        val currentField = layer.getProperty("text-field")
-                        if (currentField != null && containsNameToken(currentField.toString())) {
-                            layer.asMutable?.setLayoutProperty("text-field", localizedExpr)
-                        }
-                    }
-                }
-            }
+        // Immediate symbol-layer text-field update whenever language changes on a loaded style
+        // (no waiting for onStyleLoaded to fire again).
+        LaunchedEffect(language, isStyleReady) {
+            if (!isStyleReady) return@LaunchedEffect
+            syncMapSymbolLabels(mapState = mapState, language = language)
+        }
+
+        // Follow-up sync on style reloads, theme switches, and ON_RESUME to catch async tile layers.
+        LaunchedEffect(isStyleReady, styleUrl, styleLoadedTick, resumeTick) {
+            if (!isStyleReady) return@LaunchedEffect
+            syncMapSymbolLabels(mapState = mapState, language = language)
+            delay(150L)
+            syncMapSymbolLabels(mapState = mapState, language = language)
+            delay(500L)
+            syncMapSymbolLabels(mapState = mapState, language = language)
         }
 
         // Listen for style/source load errors and switch seamlessly to Canvas Radar.
         LaunchedEffect(mapState) {
             mapState.events.collect { event ->
                 when (event) {
-                    MapEvent.StyleLoaded -> styleReady = true
+                    MapEvent.StyleLoaded -> {
+                        styleLoadedEventSeen = true
+                        styleLoadedTick++
+                    }
                     is MapEvent.StyleLoadFailed -> onFallbackRequested(RadarFallbackReason.TILE_ERROR)
                     is MapEvent.SourceDataFailed -> onFallbackRequested(RadarFallbackReason.TILE_ERROR)
                     else -> Unit
@@ -294,10 +431,10 @@ fun CorridorMapView(
         }
 
         // Auto-fallback if OpenFreeMap tiles time out on weak mobile data.
-        LaunchedEffect(corridor.id, styleUrl, styleReady) {
-            if (!styleReady) {
+        LaunchedEffect(corridor.id, styleUrl, isStyleReady) {
+            if (!isStyleReady) {
                 delay(MAP_LOAD_TIMEOUT_MS)
-                if (!styleReady) {
+                if (!isStyleReady) {
                     onFallbackRequested(RadarFallbackReason.TILE_TIMEOUT)
                 }
             }
@@ -325,11 +462,23 @@ fun CorridorMapView(
 
         val userWaypoint = corridor.waypoints.getOrNull(userWaypointIndex) ?: corridor.waypoints.firstOrNull()
 
-        Box(modifier = modifier.fillMaxSize()) {
-            MaplibreMap(
-                modifier = Modifier.fillMaxSize(),
-                state = mapState,
-            ) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(colors.background),
+        ) {
+            // Keep MaplibreMap bound to the stable Activity hostContext so EN <-> HI toggles
+            // never recreate the GL texture; symbol labels update in place via style layers.
+            CompositionLocalProvider(LocalContext provides hostContext) {
+                MaplibreMap(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .alpha(mapAlpha),
+                    state = mapState,
+                    cameraConstraints = cameraConstraints,
+                    interactions = mapInteractions,
+                    uiOptions = mapUiOptions,
+                ) {
                 // Layer 4: vendor markers snapped adjacent to corridor vertices
                 vendors.forEach { vendor ->
                     val wp = corridor.waypoints.getOrNull(vendor.waypointIndex) ?: return@forEach
@@ -466,6 +615,45 @@ fun CorridorMapView(
                     }
                 }
             }
+            }
+
+            // Compact Lock / Move map pill prevents accidental pan/zoom during vertical scrolling.
+            val panToggleCd = stringResource(R.string.map_pan_toggle_cd)
+            Surface(
+                onClick = { isPanEnabled = !isPanEnabled },
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(JambitesSpacing.sm)
+                    .semantics { contentDescription = panToggleCd },
+                shape = JambitesShapeTokens.pill,
+                color = if (isPanEnabled) colors.primaryContainer else colors.surface.copy(alpha = 0.96f),
+                border = BorderStroke(
+                    width = colors.borderStrokeWidth,
+                    color = if (isPanEnabled) colors.primary else colors.border,
+                ),
+                shadowElevation = 4.dp,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = JambitesSpacing.sm, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = if (isPanEnabled) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = if (isPanEnabled) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(
+                            if (isPanEnabled) R.string.map_pan_active else R.string.map_pan_locked,
+                        ),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = if (isPanEnabled) colors.onPrimaryContainer else colors.onSurface,
+                        maxLines = 1,
+                    )
+                }
+            }
 
             // Theme-matched Re-center button (#171C20 + #2A3238 border in Dark; white + charcoal border in Daylight)
             val recenterCd = stringResource(R.string.action_recenter_map)
@@ -481,10 +669,15 @@ fun CorridorMapView(
                                 boundingBox = bounds,
                                 fitPadding = fitPadding,
                             )
-                        }.onFailure {
-                            mapState.setCameraPosition(
-                                CameraPosition(target = centerPosition, zoom = estimateCorridorZoom(bounds)),
+                            val fitted = mapState.cameraForBounds(
+                                boundingBox = bounds,
+                                fitPadding = fitPadding,
                             )
+                            CorridorCameraMemory.put(corridor.id, fitted, maxBounds)
+                        }.onFailure {
+                            val fallback = CameraPosition(target = centerPosition, zoom = estimateCorridorZoom(bounds))
+                            mapState.setCameraPosition(fallback)
+                            CorridorCameraMemory.put(corridor.id, fallback, maxBounds)
                         }
                     }
                 },
@@ -600,6 +793,49 @@ fun CorridorMapView(
     }
 }
 
+private suspend fun syncMapSymbolLabels(
+    mapState: MapState,
+    language: AppLanguage,
+) {
+    val localizedExpr = buildNameCoalesceExpression(language)
+    runCatching {
+        mapState.style.layers.forEach { layer ->
+            if (layer.type != "symbol" || layer.id.startsWith("jambites-")) return@forEach
+            val lowerId = layer.id.lowercase()
+            if (lowerId.contains("shield") || lowerId.contains("highway_ref") || lowerId.contains("road_ref") || lowerId.endsWith("_ref")) {
+                return@forEach
+            }
+            val matchesLabelId = lowerId.contains("label") ||
+                lowerId.contains("place") ||
+                lowerId.contains("road") ||
+                lowerId.contains("water") ||
+                lowerId.contains("park") ||
+                lowerId.contains("poi") ||
+                lowerId.contains("country") ||
+                lowerId.contains("state") ||
+                lowerId.contains("city") ||
+                lowerId.contains("town") ||
+                lowerId.contains("village") ||
+                lowerId.contains("suburb") ||
+                lowerId.contains("neighbourhood") ||
+                lowerId.contains("aerodrome")
+            if (matchesLabelId) {
+                // Direct layout setter avoids per-layer native getProperty() round-trips for instant EN <-> HI swaps.
+                runCatching {
+                    layer.asMutable?.setLayoutProperty("text-field", localizedExpr)
+                }
+            } else {
+                runCatching {
+                    val currentField = layer.getProperty("text-field")?.toString().orEmpty()
+                    if (containsNameToken(currentField) && !currentField.contains("\"ref\"")) {
+                        layer.asMutable?.setLayoutProperty("text-field", localizedExpr)
+                    }
+                }
+            }
+        }
+    }
+}
+
 private fun buildNameCoalesceExpression(language: AppLanguage): JsonArray = buildJsonArray {
     add(JsonPrimitive("coalesce"))
     if (language == AppLanguage.HINDI) {
@@ -659,9 +895,9 @@ private fun corridorBounds(
 private fun estimateCorridorZoom(bounds: BoundingBox): Double {
     val span = maxOf(abs(bounds.north - bounds.south), abs(bounds.east - bounds.west))
     return when {
-        span > 0.05 -> 12.3
-        span > 0.035 -> 12.9
-        else -> 13.3
+        span > 0.045 -> 11.7
+        span > 0.032 -> 12.2
+        else -> 12.6
     }
 }
 

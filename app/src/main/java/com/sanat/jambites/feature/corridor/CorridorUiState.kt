@@ -44,6 +44,7 @@ data class CorridorUiState(
     val safeLayBys: List<RoadWaypoint> = emptyList(),
     val quickBundles: List<QuickBundle> = emptyList(),
     val bundleTotalsInr: Map<String, Double> = emptyMap(),
+    val bundleAddedCounts: Map<String, Int> = emptyMap(),
     val recentlyAddedBundleIds: Set<String> = emptySet(),
     val selectedFilter: CorridorFilter = CorridorFilter.ALL,
     val selectedVendorId: String? = null,

@@ -6,8 +6,10 @@ import android.os.LocaleList
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.sanat.jambites.data.preferences.UserPreferencesStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,8 +59,17 @@ class DataStoreLocaleController(
 }
 
 /**
- * Provides a Configuration-localized Context so stringResource(...) switches smoothly
- * between English and Hindi without black flash or scroll-position reset.
+ * Exposes the underlying Activity host Context so native view wrappers (like MapLibreMap)
+ * stay bound to a stable Context across EN <-> HI toggles without recreating GL surfaces.
+ */
+val LocalHostContext = staticCompositionLocalOf<Context> {
+    error("LocalHostContext not provided")
+}
+
+/**
+ * Provides a Configuration-localized Context + Resources so stringResource(...) and
+ * Material 3 dialogs / bottom sheets switch smoothly between English and Hindi
+ * without Activity.recreate(), black flash, or scroll-position reset.
  */
 @Composable
 fun ProvideAppLocale(
@@ -82,8 +93,10 @@ fun ProvideAppLocale(
     }
 
     CompositionLocalProvider(
+        LocalHostContext provides baseContext,
         LocalContext provides localizedContext,
         LocalConfiguration provides localizedConfiguration,
+        LocalResources provides localizedContext.resources,
         content = content,
     )
 }

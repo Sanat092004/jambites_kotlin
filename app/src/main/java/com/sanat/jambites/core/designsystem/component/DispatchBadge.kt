@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.ElectricBolt
 import androidx.compose.material.icons.rounded.Fastfood
 import androidx.compose.material.icons.rounded.LocalPharmacy
 import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +30,7 @@ import com.sanat.jambites.core.designsystem.theme.JambitesTheme
 
 enum class DispatchBadgeType {
     FOOD_AND_BEV,
+    ESSENTIALS,
     PHARMACY,
     EXPRESS,
     OTC,
@@ -51,6 +53,13 @@ fun DispatchBadge(
             container = colors.primaryContainer,
             content = colors.onPrimaryContainer,
             accent = colors.primary,
+        )
+        DispatchBadgeType.ESSENTIALS -> BadgeSpec(
+            labelRes = R.string.dispatch_essentials,
+            icon = Icons.Rounded.ShoppingBag,
+            container = colors.clearEmeraldContainer,
+            content = colors.onClearEmeraldContainer,
+            accent = colors.clearEmerald,
         )
         DispatchBadgeType.PHARMACY -> BadgeSpec(
             labelRes = R.string.dispatch_pharmacy,

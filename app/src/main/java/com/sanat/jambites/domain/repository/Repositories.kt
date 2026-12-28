@@ -41,6 +41,7 @@ interface CatalogRepository {
 
 interface CartRepository {
     fun observeCartItems(): Flow<List<CartItem>>
+    fun observeTotalQuantity(): Flow<Int>
     suspend fun addItem(product: Product, quantity: Int = 1, note: String = "")
     suspend fun updateQuantity(productId: String, quantity: Int)
     suspend fun removeItem(productId: String)

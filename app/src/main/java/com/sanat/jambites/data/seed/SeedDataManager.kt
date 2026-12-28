@@ -22,8 +22,23 @@ class SeedDataManager(
             val productCount = database.catalogDao().countProducts()
             if (corridorCount == 0 || vendorCount == 0 || productCount == 0) {
                 populateSeedData()
+            } else {
+                // Non-destructive label refresh (avoids DELETE+INSERT cascade wipe on cart_items).
+                refreshUpdatedSeedLabels()
             }
         }
+    }
+
+    private suspend fun refreshUpdatedSeedLabels() {
+        database.catalogDao().updateProductNames(
+            id = "p-sr-novaclav",
+            nameEn = "Novaclav 625",
+            nameHi = "नोवाक्लैव 625",
+        )
+        database.catalogDao().updateProductReturnPolicy(
+            id = "p-water-1l",
+            days = null,
+        )
     }
 
     suspend fun resetDemoData() {

@@ -18,10 +18,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.rounded.LocalParking
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Traffic
@@ -53,7 +55,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +91,7 @@ import com.sanat.jambites.domain.model.QuickBundle
 import com.sanat.jambites.domain.model.RoadWaypoint
 import com.sanat.jambites.domain.model.Vendor
 import com.sanat.jambites.domain.model.VendorCategory
+import com.sanat.jambites.domain.util.VendorEtaCalculator
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -96,6 +101,7 @@ fun CorridorHomeRoute(
     snackbarHostState: SnackbarHostState,
     bottomBarPadding: PaddingValues,
     onOpenVendor: (String) -> Unit,
+    onOpenDiscover: (initialCategory: String?, initialQuery: String) -> Unit,
     onOpenCart: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CorridorViewModel = koinViewModel(),
@@ -108,35 +114,18 @@ fun CorridorHomeRoute(
         viewModel.setOnlineStatus(isOnline)
     }
 
-    val viewCartLabel = stringResource(R.string.action_view_cart)
-    val addedFormat = stringResource(R.string.bundle_added_snackbar_format)
+    val bundleUnavailableMsg = stringResource(R.string.snackbar_bundle_unavailable)
     val snackbarScope = rememberCoroutineScope()
 
     LaunchedEffect(viewModel, language) {
         var snackbarJob: Job? = null
         viewModel.events.collect { event ->
             when (event) {
-                is CorridorEvent.BundleAdded -> {
-                    val bundleName = if (language == AppLanguage.HINDI) {
-                        event.bundleTitleHi
-                    } else {
-                        event.bundleTitleEn
-                    }
-                    snackbarJob?.cancel()
-                    snackbarJob = snackbarScope.launch {
-                        val result = snackbarHostState.showSingleSnackbar(
-                            message = String.format(addedFormat, bundleName),
-                            actionLabel = viewCartLabel,
-                        )
-                        if (result == SnackbarResult.ActionPerformed) {
-                            onOpenCart()
-                        }
-                    }
-                }
+                is CorridorEvent.BundleAdded -> Unit
                 is CorridorEvent.BundleAddFailed -> {
                     snackbarJob?.cancel()
                     snackbarJob = snackbarScope.launch {
-                        snackbarHostState.showSingleSnackbar(message = event.reason)
+                        snackbarHostState.showSingleSnackbar(message = bundleUnavailableMsg)
                     }
                 }
                 is CorridorEvent.ThemeSwitched -> Unit
@@ -168,6 +157,7 @@ fun CorridorHomeRoute(
             viewModel.selectVendorMarker(vendor.id)
             onOpenVendor(vendor.id)
         },
+        onOpenDiscover = onOpenDiscover,
         onOpenVendor = onOpenVendor,
         modifier = modifier,
     )
@@ -195,6 +185,7 @@ fun CorridorHomeScreen(
     onResetFilters: () -> Unit,
     onQuickAddBundle: (QuickBundle) -> Unit,
     onVendorMarkerClick: (Vendor) -> Unit,
+    onOpenDiscover: (initialCategory: String?, initialQuery: String) -> Unit,
     onOpenVendor: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -221,112 +212,133 @@ fun CorridorHomeScreen(
             onCycleTheme = onCycleTheme,
         )
 
-        LazyColumn(
+        // Use a persistent scrollable Column instead of LazyColumn so MaplibreMap stays
+        // mounted when scrolling down to Vendors Ahead and back up (eliminates surface tear-down flash).
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
-            contentPadding = PaddingValues(
-                top = JambitesSpacing.xs,
-                bottom = bottomBarPadding.calculateBottomPadding() + JambitesSpacing.xl,
-            ),
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    top = JambitesSpacing.xs,
+                    bottom = bottomBarPadding.calculateBottomPadding() + JambitesSpacing.xl,
+                ),
             verticalArrangement = Arrangement.spacedBy(JambitesSpacing.md),
         ) {
             if (state.errorReason != null) {
-                item(key = "error_banner") {
-                    ResilientErrorBanner(
-                        title = stringResource(R.string.corridor_error_title),
-                        reason = state.errorReason,
-                        retryable = state.errorRetryable,
-                        onRetry = onRetryCorridor,
-                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
-                    )
-                }
+                ResilientErrorBanner(
+                    title = stringResource(R.string.corridor_error_title),
+                    reason = state.errorReason,
+                    retryable = state.errorRetryable,
+                    onRetry = onRetryCorridor,
+                    modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                )
             }
 
             if (state.isLoading || activeCorridor == null) {
-                item(key = "loading_hero") {
-                    Column(
-                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
-                        verticalArrangement = Arrangement.spacedBy(JambitesSpacing.md),
-                    ) {
-                        JambitesShimmerSkeleton(modifier = Modifier.fillMaxWidth(), height = 96.dp)
-                        JambitesShimmerSkeleton(modifier = Modifier.fillMaxWidth(), height = 280.dp)
-                        JambitesCardSkeleton()
-                        JambitesCardSkeleton()
-                    }
+                Column(
+                    modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(JambitesSpacing.md),
+                ) {
+                    JambitesShimmerSkeleton(modifier = Modifier.fillMaxWidth(), height = 96.dp)
+                    JambitesShimmerSkeleton(modifier = Modifier.fillMaxWidth(), height = 280.dp)
+                    JambitesCardSkeleton()
+                    JambitesCardSkeleton()
                 }
             } else {
-                item(key = "jam_hero") {
-                    JamStatusHeroCard(
-                        corridor = activeCorridor,
-                        severity = state.effectiveSeverity,
-                        carEtaMinutes = state.effectiveCarEtaMinutes,
-                        twoWheelerEtaMinutes = state.effectiveTwoWheelerEtaMinutes,
-                        language = language,
-                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
-                    )
-                }
+                JamStatusHeroCard(
+                    corridor = activeCorridor,
+                    severity = state.effectiveSeverity,
+                    carEtaMinutes = state.effectiveCarEtaMinutes,
+                    twoWheelerEtaMinutes = state.effectiveTwoWheelerEtaMinutes,
+                    language = language,
+                    modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                )
 
-                item(key = "map_radar_hero") {
-                    CorridorMapRadarHero(
-                        corridor = activeCorridor,
-                        severityOverride = state.severityOverride,
-                        userWaypointIndex = state.userWaypointIndex,
-                        vendors = state.filteredVendors,
-                        selectedVendorId = state.selectedVendorId,
-                        highlightLayBys = state.selectedFilter == CorridorFilter.SAFE_LAY_BYS,
-                        shouldRenderRadar = state.shouldRenderRadar,
-                        fallbackReason = state.activeFallbackReason ?: RadarFallbackReason.MANUAL_TOGGLE,
-                        language = language,
-                        onSelectMapMode = onSelectMapMode,
-                        onMapFallback = onMapFallback,
-                        onVendorMarkerClick = onVendorMarkerClick,
-                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
-                    )
-                }
+                CorridorMapRadarHero(
+                    corridor = activeCorridor,
+                    severityOverride = state.severityOverride,
+                    userWaypointIndex = state.userWaypointIndex,
+                    vendors = state.filteredVendors,
+                    selectedVendorId = state.selectedVendorId,
+                    highlightLayBys = state.selectedFilter == CorridorFilter.SAFE_LAY_BYS,
+                    shouldRenderRadar = state.shouldRenderRadar,
+                    fallbackReason = state.activeFallbackReason ?: RadarFallbackReason.MANUAL_TOGGLE,
+                    language = language,
+                    onSelectMapMode = onSelectMapMode,
+                    onMapFallback = onMapFallback,
+                    onVendorMarkerClick = onVendorMarkerClick,
+                    modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                )
 
-                item(key = "filter_chips") {
-                    RouteFilterStrip(
-                        selectedFilter = state.selectedFilter,
-                        onSelectFilter = onSelectFilter,
-                    )
-                }
-
-                if (state.quickBundles.isNotEmpty() && state.selectedFilter != CorridorFilter.SAFE_LAY_BYS) {
-                    item(key = "bundles_header") {
-                        SectionHeaderRow(
-                            title = stringResource(R.string.section_quick_bundles),
-                            subtitle = stringResource(R.string.section_quick_bundles_sub),
-                            modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                Surface(
+                    onClick = { onOpenDiscover(null, "") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = JambitesSpacing.lg)
+                        .heightIn(min = JambitesSpacing.minTouchTarget),
+                    shape = JambitesShapeTokens.pill,
+                    color = colors.surface,
+                    border = BorderStroke(colors.borderStrokeWidth, colors.border),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = JambitesSpacing.md, vertical = JambitesSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(JambitesSpacing.sm),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = null,
+                            tint = colors.primaryText,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.corridor_search_prompt),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    item(key = "bundles_carousel") {
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = JambitesSpacing.lg),
-                            horizontalArrangement = Arrangement.spacedBy(JambitesSpacing.md),
-                        ) {
-                            items(state.quickBundles, key = { it.id }) { bundle ->
-                                RescueBundleCard(
-                                    bundle = bundle,
-                                    bundleTotalInr = state.bundleTotalsInr[bundle.id] ?: 0.0,
-                                    isRecentlyAdded = bundle.id in state.recentlyAddedBundleIds,
-                                    language = language,
-                                    onQuickAdd = { onQuickAddBundle(bundle) },
-                                )
-                            }
+                }
+
+                RouteFilterStrip(
+                    selectedFilter = state.selectedFilter,
+                    onSelectFilter = onSelectFilter,
+                )
+
+                if (state.quickBundles.isNotEmpty() && state.selectedFilter != CorridorFilter.SAFE_LAY_BYS) {
+                    SectionHeaderRow(
+                        title = stringResource(R.string.section_quick_bundles),
+                        subtitle = stringResource(R.string.section_quick_bundles_sub),
+                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                    )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = JambitesSpacing.lg),
+                        horizontalArrangement = Arrangement.spacedBy(JambitesSpacing.md),
+                    ) {
+                        items(state.quickBundles, key = { it.id }) { bundle ->
+                            RescueBundleCard(
+                                bundle = bundle,
+                                bundleTotalInr = state.bundleTotalsInr[bundle.id] ?: 0.0,
+                                addedCount = state.bundleAddedCounts[bundle.id] ?: 0,
+                                isRecentlyAdded = bundle.id in state.recentlyAddedBundleIds,
+                                language = language,
+                                onQuickAdd = { onQuickAddBundle(bundle) },
+                            )
                         }
                     }
                 }
 
                 if (state.selectedFilter == CorridorFilter.SAFE_LAY_BYS) {
-                    item(key = "laybys_header") {
-                        SectionHeaderRow(
-                            title = stringResource(R.string.section_safe_laybys),
-                            subtitle = stringResource(R.string.section_safe_laybys_sub),
-                            modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
-                        )
-                    }
-                    items(state.safeLayBys, key = { "layby_${it.sequenceIndex}" }) { layBy ->
+                    SectionHeaderRow(
+                        title = stringResource(R.string.section_safe_laybys),
+                        subtitle = stringResource(R.string.section_safe_laybys_sub),
+                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                    )
+                    state.safeLayBys.forEach { layBy ->
                         SafeLayByCard(
                             layBy = layBy,
                             language = language,
@@ -335,30 +347,66 @@ fun CorridorHomeScreen(
                     }
                 }
 
-                item(key = "vendors_header") {
-                    SectionHeaderRow(
-                        title = stringResource(R.string.section_vendors_ahead),
-                        subtitle = pluralStringResource(
-                            R.plurals.section_vendors_ahead_count,
-                            state.filteredVendors.size,
-                            state.filteredVendors.size,
-                        ),
-                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
-                    )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = JambitesSpacing.lg),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.section_vendors_ahead),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.section_vendors_ahead_count,
+                                state.filteredVendors.size,
+                                state.filteredVendors.size,
+                            ),
+                            style = MaterialTheme.typography.labelSmall.tabular(),
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                    Surface(
+                        onClick = {
+                            val mappedCategory = when (state.selectedFilter) {
+                                CorridorFilter.SNACKS -> VendorCategory.SNACKS.name
+                                CorridorFilter.BEVERAGES -> VendorCategory.BEVERAGES.name
+                                CorridorFilter.OTC_MEDS, CorridorFilter.RX_PHARMACY -> VendorCategory.PHARMACY.name
+                                else -> null
+                            }
+                            onOpenDiscover(mappedCategory, "")
+                        },
+                        shape = JambitesShapeTokens.pill,
+                        color = colors.primaryContainer.copy(alpha = 0.6f),
+                        modifier = Modifier.heightIn(min = 36.dp),
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.padding(horizontal = JambitesSpacing.sm, vertical = 4.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.action_browse_all),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.onPrimaryContainer,
+                            )
+                        }
+                    }
                 }
 
                 if (state.filteredVendors.isEmpty()) {
-                    item(key = "vendors_empty") {
-                        EmptyStateCard(
-                            title = stringResource(R.string.empty_default_title),
-                            description = stringResource(R.string.empty_default_body),
-                            actionLabel = stringResource(R.string.action_reset_filters),
-                            onAction = onResetFilters,
-                            modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
-                        )
-                    }
+                    EmptyStateCard(
+                        title = stringResource(R.string.empty_default_title),
+                        description = stringResource(R.string.empty_default_body),
+                        actionLabel = stringResource(R.string.action_reset_filters),
+                        onAction = onResetFilters,
+                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                    )
                 } else {
-                    items(state.filteredVendors, key = { it.id }) { vendor ->
+                    state.filteredVendors.forEach { vendor ->
                         VendorAheadCard(
                             vendor = vendor,
                             language = language,
@@ -369,9 +417,7 @@ fun CorridorHomeScreen(
                 }
             }
 
-            item(key = "bottom_spacer") {
-                Spacer(modifier = Modifier.height(JambitesSpacing.sm))
-            }
+            Spacer(modifier = Modifier.height(JambitesSpacing.sm))
         }
     }
 
@@ -586,6 +632,7 @@ private fun CorridorMapRadarHero(
                     label = stringResource(R.string.legend_user_car),
                 )
                 LegendDotItem(color = colors.primary, label = stringResource(R.string.legend_food_bev))
+                LegendDotItem(color = colors.clearEmerald, label = stringResource(R.string.legend_essentials))
                 LegendDotItem(color = colors.pharmacyBlue, label = stringResource(R.string.legend_pharmacy))
             }
         }
@@ -745,38 +792,73 @@ private fun RouteFilterStrip(
         CorridorFilter.SAFE_LAY_BYS to R.string.filter_safe_laybys,
     )
 
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = JambitesSpacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(JambitesSpacing.sm),
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        items(filterItems, key = { it.first.name }) { (filter, labelRes) ->
-            val selected = filter == selectedFilter
+        if (selectedFilter != CorridorFilter.ALL) {
             FilterChip(
-                selected = selected,
-                onClick = { onSelectFilter(filter) },
+                selected = true,
+                onClick = { onSelectFilter(CorridorFilter.ALL) },
                 label = {
                     Text(
-                        text = stringResource(labelRes),
+                        text = stringResource(R.string.action_clear_filters_short),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 },
                 shape = JambitesShapeTokens.pill,
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = colors.primaryContainer,
-                    selectedLabelColor = colors.onPrimaryContainer,
-                    containerColor = colors.surface,
-                    labelColor = colors.onSurface,
+                    selectedContainerColor = colors.jamCrimsonContainer,
+                    selectedLabelColor = colors.onJamCrimsonContainer,
                 ),
                 border = FilterChipDefaults.filterChipBorder(
                     enabled = true,
-                    selected = selected,
-                    borderColor = colors.border,
-                    selectedBorderColor = colors.primary,
-                    borderWidth = colors.borderStrokeWidth,
-                    selectedBorderWidth = 1.5.dp,
+                    selected = true,
+                    selectedBorderColor = colors.jamCrimson,
+                    selectedBorderWidth = 1.dp,
                 ),
-                modifier = Modifier.heightIn(min = JambitesSpacing.minTouchTarget),
+                modifier = Modifier
+                    .padding(start = JambitesSpacing.lg)
+                    .heightIn(min = JambitesSpacing.minTouchTarget),
             )
+        }
+        LazyRow(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(
+                start = if (selectedFilter != CorridorFilter.ALL) JambitesSpacing.sm else JambitesSpacing.lg,
+                end = JambitesSpacing.lg,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(JambitesSpacing.sm),
+        ) {
+            items(filterItems, key = { it.first.name }) { (filter, labelRes) ->
+                val selected = filter == selectedFilter
+                FilterChip(
+                    selected = selected,
+                    onClick = { onSelectFilter(filter) },
+                    label = {
+                        Text(
+                            text = stringResource(labelRes),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    },
+                    shape = JambitesShapeTokens.pill,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = colors.primaryContainer,
+                        selectedLabelColor = colors.onPrimaryContainer,
+                        containerColor = colors.surface,
+                        labelColor = colors.onSurface,
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selected,
+                        borderColor = colors.border,
+                        selectedBorderColor = colors.primary,
+                        borderWidth = colors.borderStrokeWidth,
+                        selectedBorderWidth = 1.5.dp,
+                    ),
+                    modifier = Modifier.heightIn(min = JambitesSpacing.minTouchTarget),
+                )
+            }
         }
     }
 }
@@ -810,11 +892,13 @@ private fun SectionHeaderRow(
 private fun RescueBundleCard(
     bundle: QuickBundle,
     bundleTotalInr: Double,
+    addedCount: Int,
     isRecentlyAdded: Boolean,
     language: AppLanguage,
     onQuickAdd: () -> Unit,
 ) {
     val colors = JambitesTheme.colors
+    val haptics = LocalHapticFeedback.current
     val title = if (language == AppLanguage.HINDI) bundle.titleHi else bundle.titleEn
     val subtitle = if (language == AppLanguage.HINDI) bundle.subtitleHi else bundle.subtitleEn
     val localizedBadge = when (bundle.badgeLabel.uppercase()) {
@@ -885,29 +969,40 @@ private fun RescueBundleCard(
                     color = colors.onSurface,
                 )
                 Button(
-                    onClick = onQuickAdd,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onQuickAdd()
+                    },
                     modifier = Modifier.heightIn(min = JambitesSpacing.minTouchTarget),
                     shape = JambitesShapeTokens.pill,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isRecentlyAdded) colors.clearEmerald else colors.primary,
-                        contentColor = if (isRecentlyAdded) colors.surface else colors.onPrimary,
+                        containerColor = if (isRecentlyAdded || addedCount > 0) {
+                            colors.clearEmerald
+                        } else {
+                            colors.primary
+                        },
+                        contentColor = if (isRecentlyAdded || addedCount > 0) {
+                            colors.surface
+                        } else {
+                            colors.onPrimary
+                        },
                     ),
                     contentPadding = PaddingValues(horizontal = JambitesSpacing.md),
                 ) {
                     Icon(
-                        imageVector = if (isRecentlyAdded) Icons.Rounded.Check else Icons.Rounded.Add,
+                        imageVector = if (addedCount > 0) Icons.Rounded.Check else Icons.Rounded.Add,
                         contentDescription = null,
                         modifier = Modifier
                             .padding(end = JambitesSpacing.xs)
                             .size(16.dp),
                     )
                     Text(
-                        text = if (isRecentlyAdded) {
-                            stringResource(R.string.action_added)
+                        text = if (addedCount > 0) {
+                            stringResource(R.string.action_added_count_format, addedCount)
                         } else {
                             stringResource(R.string.action_quick_add)
                         },
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge.tabular(),
                         maxLines = 1,
                     )
                 }
@@ -1030,8 +1125,9 @@ private fun VendorAheadCard(
                             tint = colors.onSurfaceVariant,
                             modifier = Modifier.size(13.dp),
                         )
+                        val (etaLow, etaHigh) = VendorEtaCalculator.etaRange(vendor)
                         Text(
-                            text = stringResource(R.string.eta_minutes_format, vendor.prepTimeMinutes),
+                            text = stringResource(R.string.eta_range_minutes_format, etaLow, etaHigh),
                             style = MaterialTheme.typography.labelSmall.tabular(),
                             color = colors.onSurfaceVariant,
                         )
@@ -1059,10 +1155,10 @@ private fun VendorAheadCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     DispatchBadge(
-                        type = if (vendor.category == VendorCategory.PHARMACY) {
-                            DispatchBadgeType.PHARMACY
-                        } else {
-                            DispatchBadgeType.FOOD_AND_BEV
+                        type = when (vendor.category) {
+                            VendorCategory.PHARMACY -> DispatchBadgeType.PHARMACY
+                            VendorCategory.QUICK_ESSENTIALS -> DispatchBadgeType.ESSENTIALS
+                            VendorCategory.SNACKS, VendorCategory.BEVERAGES -> DispatchBadgeType.FOOD_AND_BEV
                         },
                     )
                     if (vendor.isExpress) {

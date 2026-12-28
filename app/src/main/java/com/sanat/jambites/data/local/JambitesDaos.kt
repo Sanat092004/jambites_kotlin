@@ -71,6 +71,7 @@ interface CatalogDao {
         WHERE nameEn LIKE '%' || :query || '%'
            OR nameHi LIKE '%' || :query || '%'
            OR descriptionEn LIKE '%' || :query || '%'
+           OR descriptionHi LIKE '%' || :query || '%'
            OR saltComposition LIKE '%' || :query || '%'
            OR tags LIKE '%' || :query || '%'
         ORDER BY priceInr ASC
@@ -82,8 +83,10 @@ interface CatalogDao {
         """
         SELECT * FROM vendors
         WHERE name LIKE '%' || :query || '%'
+           OR nameHi LIKE '%' || :query || '%'
            OR category LIKE '%' || :query || '%'
            OR addressNote LIKE '%' || :query || '%'
+           OR addressNoteHi LIKE '%' || :query || '%'
         ORDER BY distanceAheadMeters ASC
         """,
     )
@@ -107,6 +110,12 @@ interface CatalogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertProducts(products: List<ProductEntity>)
 
+    @Query("UPDATE products SET nameEn = :nameEn, nameHi = :nameHi WHERE id = :id")
+    suspend fun updateProductNames(id: String, nameEn: String, nameHi: String)
+
+    @Query("UPDATE products SET returnPolicyDays = :days WHERE id = :id")
+    suspend fun updateProductReturnPolicy(id: String, days: Int?)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPresetBundles(bundles: List<PresetBundleEntity>)
 }
@@ -115,6 +124,9 @@ interface CatalogDao {
 interface CartDao {
     @Query("SELECT * FROM cart_items ORDER BY addedAtEpochMs ASC")
     fun observeCartItems(): Flow<List<CartItemEntity>>
+
+    @Query("SELECT COALESCE(SUM(quantity), 0) FROM cart_items")
+    fun observeTotalQuantity(): Flow<Int>
 
     @Query("SELECT * FROM cart_items WHERE productId = :productId LIMIT 1")
     suspend fun getCartItem(productId: String): CartItemEntity?

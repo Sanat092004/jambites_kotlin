@@ -303,17 +303,14 @@ class CorridorViewModel(
         viewModelScope.launch {
             when (val result = cartRepository.addBundle(bundle)) {
                 is DataResult.Success -> {
-                    _uiState.update {
-                        it.copy(recentlyAddedBundleIds = it.recentlyAddedBundleIds + bundle.id)
+                    _uiState.update { current ->
+                        val nextCount = (current.bundleAddedCounts[bundle.id] ?: 0) + 1
+                        current.copy(
+                            bundleAddedCounts = current.bundleAddedCounts + (bundle.id to nextCount),
+                            recentlyAddedBundleIds = current.recentlyAddedBundleIds + bundle.id,
+                        )
                     }
-                    _events.send(
-                        CorridorEvent.BundleAdded(
-                            bundleTitleEn = bundle.titleEn,
-                            bundleTitleHi = bundle.titleHi,
-                            itemCount = result.data,
-                        ),
-                    )
-                    delay(1_400L)
+                    delay(900L)
                     _uiState.update {
                         it.copy(recentlyAddedBundleIds = it.recentlyAddedBundleIds - bundle.id)
                     }

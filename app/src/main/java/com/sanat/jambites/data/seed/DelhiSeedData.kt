@@ -390,7 +390,7 @@ object DelhiSeedData {
         foodProduct("p-kulfi-stick", "v-cd-snacks", "Malai Kulfi Bar (Sold out)", "मलाई कुल्फ़ी बार", "Temporarily unavailable during noon rush", "दोपहर की भीड़ में अभी उपलब्ध नहीं", VendorCategory.SNACKS, 55.0, 60.0, "1 stick", "1 स्टिक", true, "—", listOf("cold", "under99"), inStock = false),
 
         // === Central Delhi — Quick Essentials ===
-        essentialsProduct("p-water-1l", "v-cd-essentials", "Chilled Drinking Water", "ठंडा पीने का पानी", "Sealed 1 litre purified bottled water", "सीलबंद 1 लीटर मिनरल पानी बोतल", 20.0, 20.0, "1 L bottle", "1 लीटर बोतल", "2 min", listOf("water", "under99", "rescue")),
+        essentialsProduct("p-water-1l", "v-cd-essentials", "Chilled Drinking Water", "ठंडा पीने का पानी", "Sealed 1 litre purified bottled water", "सीलबंद 1 लीटर मिनरल पानी बोतल", 20.0, 20.0, "1 L bottle", "1 लीटर बोतल", "2 min", listOf("water", "under99", "rescue"), returnPolicyDays = null),
         essentialsProduct("p-wet-wipes", "v-cd-essentials", "Cooling Wet Wipes", "कूलिंग वेट वाइप्स", "Alcohol-free refreshing face & hand wipes", "हाथ और चेहरे के लिए ताज़ा वेट वाइप्स", 49.0, 60.0, "15 wipes", "15 वाइप्स", "2 min", listOf("hygiene", "under99", "wipes")),
         essentialsProduct("p-sanitizer", "v-cd-essentials", "Hand Sanitizer Gel", "हैंड सैनिटाइज़र जेल", "70% alcohol pocket sanitizer flip bottle", "70% अल्कोहल पॉकेट सैनिटाइज़र बोतल", 59.0, 75.0, "50 ml bottle", "50 मिली बोतल", "2 min", listOf("hygiene", "under99", "sanitizer")),
         essentialsProduct("p-tissue-box", "v-cd-essentials", "Car Dash Tissue Box", "कार डैश टिश्यू बॉक्स", "Compact 2-ply tissues for glovebox or dash", "डैशबोर्ड के लिए कॉम्पैक्ट 2-प्लाई टिश्यू", 69.0, 85.0, "100 pulls", "100 टिश्यू", "2 min", listOf("car", "under99", "tissues")),
@@ -493,7 +493,7 @@ object DelhiSeedData {
         // === South / Ring Road Items ===
         otcProduct("p-sr-ors", "v-sr-meds", "Electral ORS Ready Drink", "इलेक्ट्रल ORS रेडी ड्रिंक", "Chilled ready-to-drink apple ORS tetra pack", "तुरंत पीने के लिए ठंडा एप्पल ORS पैक", 35.0, 40.0, "200 ml tetra pack", "200 मिली पैक", "Oral Rehydration Salts", 1, "pack", "2027-11-30", 7, listOf("ors", "cold", "under99")),
         otcProduct("p-sr-para", "v-sr-meds", "Paracetamol 500mg Strip", "पैरासिटामोल 500mg स्ट्रिप", "Standard fever & body-ache relief strip", "बुख़ार व बदन दर्द में राहत", 18.0, 22.0, "Strip of 10 tablets", "10 गोलियों की स्ट्रिप", "Paracetamol 500mg", 10, "tab", "2028-06-30", 7, listOf("fever", "under99")),
-        rxProduct("p-sr-novaclav", "v-sr-meds", "Novaclav 625 (South Hub)", "नोवाक्लैव 625 (साउथ हब)", "Same-salt generic antibiotic strip · Valid Rx required", "समान सॉल्ट जेनेरिक एंटीबायोटिक · वैध पर्ची ज़रूरी", 121.0, 145.0, "Strip of 10 tablets", "10 गोलियों की स्ट्रिप", "Amoxycillin 500mg + Clavulanic Acid 125mg", "amoxy-clav-625", 10, "tab", "2028-08-31", 7, true, listOf("rx", "generic", "nppa")),
+        rxProduct("p-sr-novaclav", "v-sr-meds", "Novaclav 625", "नोवाक्लैव 625", "Same-salt generic antibiotic strip · Valid Rx required", "समान सॉल्ट जेनेरिक एंटीबायोटिक · वैध पर्ची ज़रूरी", 121.0, 145.0, "Strip of 10 tablets", "10 गोलियों की स्ट्रिप", "Amoxycillin 500mg + Clavulanic Acid 125mg", "amoxy-clav-625", 10, "tab", "2028-08-31", 7, true, listOf("rx", "generic", "nppa")),
         foodProduct("p-sr-mango-shake", "v-sr-drinks", "Alphonso Mango Shake", "अल्फ़ांसो मैंगो शेक", "Thick chilled mango shake in spill-safe bottle", "गाढ़ा ठंडा मैंगो शेक, सुरक्षित बोतल में", VendorCategory.BEVERAGES, 95.0, 115.0, "300 ml bottle", "300 मिली बोतल", true, "3 min", listOf("mango", "cold", "under99")),
         foodProduct("p-sr-buttermilk", "v-sr-drinks", "Masala Chaas Bottle", "मसाला छाछ बोतल", "Roasted jeera spiced curd drink", "भुने जीरे वाली ठंडी मसाला छाछ", VendorCategory.BEVERAGES, 49.0, 55.0, "250 ml bottle", "250 मिली बोतल", true, "2 min", listOf("chaas", "cold", "under99")),
         foodProduct("p-sr-poha", "v-sr-snacks", "Indori Poha Cup", "इंदौरी पोहा कप", "Warm lemon sev poha with spoon included", "गरम नींबू सेव पोहा, चम्मच सहित", VendorCategory.SNACKS, 79.0, 95.0, "250 g cup", "250 ग्राम कप", true, "6 min", listOf("poha", "hot", "under99")),
@@ -602,6 +602,7 @@ object DelhiSeedData {
         packLabelHi: String,
         prepLabel: String,
         tags: List<String>,
+        returnPolicyDays: Int? = 7,
     ): Product = Product(
         id = id,
         vendorId = vendorId,
@@ -625,7 +626,7 @@ object DelhiSeedData {
         unitCount = null,
         unitLabel = null,
         expiryDateIso = null,
-        returnPolicyDays = 7,
+        returnPolicyDays = returnPolicyDays,
         tags = tags,
     )
 

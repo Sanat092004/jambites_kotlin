@@ -14,14 +14,17 @@ import com.sanat.jambites.core.i18n.LocaleController
 import com.sanat.jambites.core.i18n.ProvideAppLocale
 import com.sanat.jambites.domain.model.UserPreferences
 import com.sanat.jambites.domain.repository.PreferencesRepository
+import com.sanat.jambites.navigation.AppShellViewModel
 import com.sanat.jambites.navigation.JambitesAppShell
 import com.sanat.jambites.navigation.JambitesRoute
 import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : AppCompatActivity() {
 
     private val localeController: LocaleController by inject()
     private val preferencesRepository: PreferencesRepository by inject()
+    private val appShellViewModel: AppShellViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -31,6 +34,8 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val prefsOrNull by preferencesRepository.preferences.collectAsState(initial = null)
             val language by localeController.currentLanguage.collectAsState()
+            val cachedVendors by appShellViewModel.cachedVendors.collectAsState()
+            val cachedProducts by appShellViewModel.cachedProducts.collectAsState()
             val prefs = prefsOrNull ?: UserPreferences()
 
             // Lock the initial route after DataStore emits once so SafetyGate never flashes
@@ -49,6 +54,9 @@ class MainActivity : AppCompatActivity() {
                     startDestinationState.value?.let { startRoute ->
                         JambitesAppShell(
                             startDestination = startRoute,
+                            cartCountFlow = appShellViewModel.totalCartCount,
+                            cachedVendors = cachedVendors,
+                            cachedProducts = cachedProducts,
                             language = language,
                             themeMode = prefs.themeMode,
                         )
