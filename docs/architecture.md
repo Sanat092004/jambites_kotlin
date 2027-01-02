@@ -106,7 +106,7 @@ Single source of truth for illustrative demo pricing:
 - `rainPeakSurgeFeeInr = 10` *(only when Demo Surge toggle active)*
 - `packagingFoodInr = 7` *(waived on pharmacy-only baskets)*
 - `gstFoodRate = 0.05`, `gstPharmacyRate = 0.12` *(clearly labeled as illustrative demo estimates)*
-- **Coupons:** `JAMFREE` (min ₹99), `COMMUTER25` (min ₹149), `FIRSTSTRIP` (pharmacy min ₹199)
+- **Coupons:** `JAMFREE` (min ₹49, saves ₹19 on ₹49–₹98; not needed at ₹99+ since delivery is already free), `COMMUTER25` (min ₹149), `FIRSTSTRIP` (pharmacy min ₹199)
 
 ## 7. Data Schema & Simulation Engine
 - **Room entities:** `CorridorEntity`, `VendorEntity`, `ProductEntity`, `CartItemEntity`, `RxAttachmentEntity`, `OrderEntity`, `OrderEventEntity`, `PresetBundleEntity`. Atomic order creation + cart clearing wrapped in `@Transaction`.

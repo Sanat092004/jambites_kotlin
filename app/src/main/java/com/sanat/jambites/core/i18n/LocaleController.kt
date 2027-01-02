@@ -1,10 +1,16 @@
 package com.sanat.jambites.core.i18n
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.os.LocaleList
+import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
@@ -92,11 +98,42 @@ fun ProvideAppLocale(
         baseContext.createConfigurationContext(localizedConfiguration)
     }
 
+    // Preserve ActivityResultRegistryOwner & OnBackPressedDispatcherOwner across the
+    // localized createConfigurationContext override so rememberLauncherForActivityResult
+    // (Cart POST_NOTIFICATIONS, Rx OpenDocument) and predictive back always find the Activity.
+    val registryOwner = LocalActivityResultRegistryOwner.current
+        ?: baseContext.findOwner<ActivityResultRegistryOwner>()
+    val backDispatcherOwner = LocalOnBackPressedDispatcherOwner.current
+        ?: baseContext.findOwner<OnBackPressedDispatcherOwner>()
+
+    val providedValues = remember(
+        baseContext,
+        localizedContext,
+        localizedConfiguration,
+        registryOwner,
+        backDispatcherOwner,
+    ) {
+        buildList<ProvidedValue<*>> {
+            add(LocalHostContext provides baseContext)
+            add(LocalContext provides localizedContext)
+            add(LocalConfiguration provides localizedConfiguration)
+            add(LocalResources provides localizedContext.resources)
+            registryOwner?.let { add(LocalActivityResultRegistryOwner provides it) }
+            backDispatcherOwner?.let { add(LocalOnBackPressedDispatcherOwner provides it) }
+        }.toTypedArray()
+    }
+
     CompositionLocalProvider(
-        LocalHostContext provides baseContext,
-        LocalContext provides localizedContext,
-        LocalConfiguration provides localizedConfiguration,
-        LocalResources provides localizedContext.resources,
+        values = providedValues,
         content = content,
     )
+}
+
+private inline fun <reified T> Context.findOwner(): T? {
+    var current: Context? = this
+    while (current != null) {
+        if (current is T) return current
+        current = (current as? ContextWrapper)?.baseContext
+    }
+    return null
 }

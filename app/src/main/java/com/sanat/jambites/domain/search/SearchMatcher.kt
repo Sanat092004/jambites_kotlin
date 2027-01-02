@@ -219,10 +219,13 @@ object SearchMatcher {
 
             var score = 0
 
-            // 1. Exact full title match
+            // 1. Exact full title match (prefix only for queries >= 3 chars so short queries like "me"
+            //    never match unrelated mid-word substrings or short unrelated titles)
             if (nameEnNorm == normalizedQuery || nameHiNorm == normalizedQuery) {
                 score = maxOf(score, 1000)
-            } else if (nameEnNorm.startsWith(normalizedQuery) || nameHiNorm.startsWith(normalizedQuery)) {
+            } else if (normalizedQuery.length >= 3 &&
+                (nameEnNorm.startsWith(normalizedQuery) || nameHiNorm.startsWith(normalizedQuery))
+            ) {
                 score = maxOf(score, 880)
             }
 
@@ -280,8 +283,8 @@ object SearchMatcher {
                 !isBroadPharmacy &&
                 !isBroadBeverage &&
                 !isBroadSnack &&
-                !nameEnNorm.contains(normalizedQuery) &&
-                !nameHiNorm.contains(normalizedQuery) &&
+                !(normalizedQuery.length >= 3 && nameEnNorm.contains(normalizedQuery)) &&
+                !(normalizedQuery.length >= 3 && nameHiNorm.contains(normalizedQuery)) &&
                 !saltNorm.contains(normalizedQuery)
             ) {
                 return@mapNotNull null
@@ -320,7 +323,9 @@ object SearchMatcher {
             var score = 0
             if (nameNorm == normalizedQuery || nameHiNorm == normalizedQuery) {
                 score = maxOf(score, 1000)
-            } else if (nameNorm.startsWith(normalizedQuery) || nameHiNorm.startsWith(normalizedQuery)) {
+            } else if (normalizedQuery.length >= 3 &&
+                (nameNorm.startsWith(normalizedQuery) || nameHiNorm.startsWith(normalizedQuery))
+            ) {
                 score = maxOf(score, 880)
             }
 

@@ -5,6 +5,7 @@
 2. Execute **one phase at a time** matching `docs/phases.md`. Keep changes scoped to the active phase and avoid speculative refactoring of unrelated completed phases.
 3. After edits, run `./gradlew assembleDebug` (and the relevant unit test task once tests exist). Report exact command outcomes; do not claim a build or test passed unless verified in terminal output.
 4. At the end of every phase (or bug-fix cycle), **update `docs/memory.md`**: mark phase status, log resolved versions/metrics, record deviations or workarounds, and name the next prompt to run.
+5. **Apply the global Ponytail workflow (`https://github.com/DietrichGebert/ponytail.git`):** Keep every change the smallest complete solution — check for existing helpers first, avoid dead/duplicate code or speculative abstractions/wrappers, add a focused test for non-trivial logic, and end summaries with anything skipped/unchecked plus key risks.
 
 ## 2. Kotlin-First & Gradle Rules
 - AGP `9.0+` built-in Kotlin: **do not** apply `org.jetbrains.kotlin.android` / `kotlin-android`.

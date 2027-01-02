@@ -5,6 +5,7 @@ import com.sanat.jambites.domain.model.JamSeverity
 import com.sanat.jambites.domain.model.QuickBundle
 import com.sanat.jambites.domain.model.RoadWaypoint
 import com.sanat.jambites.domain.model.Vendor
+import com.sanat.jambites.domain.recommendation.CorridorSuggestion
 
 enum class CorridorFilter {
     ALL,
@@ -46,6 +47,9 @@ data class CorridorUiState(
     val bundleTotalsInr: Map<String, Double> = emptyMap(),
     val bundleAddedCounts: Map<String, Int> = emptyMap(),
     val recentlyAddedBundleIds: Set<String> = emptySet(),
+    val suggestions: List<CorridorSuggestion> = emptyList(),
+    val suggestionsIsColdStart: Boolean = true,
+    val cartQuantities: Map<String, Int> = emptyMap(),
     val selectedFilter: CorridorFilter = CorridorFilter.ALL,
     val selectedVendorId: String? = null,
     val mapMode: MapViewMode = MapViewMode.MAP,
@@ -76,4 +80,5 @@ sealed interface CorridorEvent {
     data class BundleAdded(val bundleTitleEn: String, val bundleTitleHi: String, val itemCount: Int) : CorridorEvent
     data class BundleAddFailed(val reason: String) : CorridorEvent
     data class ThemeSwitched(val labelKey: String) : CorridorEvent
+    data object SampleOrdersSeeded : CorridorEvent
 }

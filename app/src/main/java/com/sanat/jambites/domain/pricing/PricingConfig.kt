@@ -14,6 +14,7 @@ data class PricingConfig(
     val packagingFoodInr: Double = 7.0,
     val gstFoodRate: Double = 0.05,
     val gstPharmacyRate: Double = 0.12,
+    val jamFreeMinInr: Double = 49.0,
     val commuterCouponMinInr: Double = 149.0,
     val commuterCouponFlatOffInr: Double = 25.0,
     val firstStripPharmacyMinInr: Double = 199.0,

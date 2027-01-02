@@ -19,6 +19,7 @@ import com.sanat.jambites.domain.model.CartItem
 import com.sanat.jambites.domain.model.Corridor
 import com.sanat.jambites.domain.model.DataResult
 import com.sanat.jambites.domain.model.Order
+import com.sanat.jambites.domain.model.OrderItem
 import com.sanat.jambites.domain.model.OrderItemSnapshot
 import com.sanat.jambites.domain.model.OrderStage
 import com.sanat.jambites.domain.model.Product
@@ -83,6 +84,10 @@ class CorridorRepositoryImpl(
     override suspend fun resetDemoData() {
         simulationController.reset()
         seedDataManager.resetDemoData()
+    }
+
+    override suspend fun seedSamplePastOrders() {
+        seedDataManager.seedSamplePastOrders()
     }
 }
 
@@ -278,6 +283,9 @@ class OrderRepositoryImpl(
     ) { orderEntity, eventEntities ->
         orderEntity?.toDomain(events = eventEntities.map { it.toDomain() })
     }
+
+    override fun observeCompletedOrderItems(): Flow<List<OrderItem>> =
+        orderDao.observeAllCompletedOrderItems().map { list -> list.map { it.toDomain() } }
 
     override suspend fun placeOrderAtomic(
         corridor: Corridor,

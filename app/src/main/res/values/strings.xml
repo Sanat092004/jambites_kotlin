@@ -199,7 +199,7 @@
 
     <!-- Phase 3 Demo Hook Sheet -->
     <string name="demo_hook_title">Demo Controls Preview</string>
-    <string name="demo_hook_subtitle">Quick Phase 3 hooks to verify Radar fallback and retry resilience. Full controls land in Phase 7.</string>
+    <string name="demo_hook_subtitle">Quick demo tools to verify Radar fallback, retry resilience, and sample past orders.</string>
     <string name="demo_hook_force_radar">Force Offline Corridor Radar</string>
     <string name="demo_hook_simulate_error">Simulate Next Corridor Error</string>
 
@@ -388,15 +388,17 @@
     <string name="cart_addons_subtitle">Fast-grab hydration, tissues &amp; bites</string>
 
     <string name="cart_apply_coupon_title">Apply Coupon</string>
-    <string name="cart_coupons_available_format">%1$d unlocked · View JAMFREE, COMMUTER25, FIRSTSTRIP</string>
+    <string name="cart_coupons_available_format">%1$d unlocked · %2$s</string>
+    <string name="cart_coupons_none_unlocked">No coupons unlocked · Tap to view offers</string>
     <string name="cart_coupon_applied_format">%1$s applied</string>
     <string name="cart_coupon_saving_format">Saving %1$s on this order</string>
     <string name="cart_coupon_remove">Remove</string>
     <string name="cart_coupon_apply">Apply</string>
     <string name="cart_coupon_unlocked">Unlocked</string>
+    <string name="cart_coupon_not_needed">Not needed</string>
     <string name="cart_coupon_locked">Locked</string>
     <string name="cart_coupon_save_preview_format">Save %1$s with this coupon</string>
-    <string name="cart_coupon_jamfree_already_free">Free delivery is already unlocked above ₹99</string>
+    <string name="cart_coupon_jamfree_already_free">Delivery already free at ₹99</string>
     <string name="cart_coupons_sheet_title">Coupons &amp; Offers</string>
     <string name="cart_coupons_sheet_subtitle">Transparent criteria · Instant demo preview</string>
 
@@ -459,6 +461,7 @@
     <string name="rx_error_too_large">File exceeds the 10 MB limit. Please pick a smaller image or PDF.</string>
     <string name="rx_error_unsupported_mime">Unsupported file type. Choose JPG, PNG, or PDF only.</string>
     <string name="rx_error_read_failed">Couldn\'t read file metadata. Please try another file or a sample Rx.</string>
+    <string name="rx_error_unreadable_sample">This sample prescription is blurry or unreadable. Choose a clear sample Rx or retake your photo.</string>
     <string name="rx_checklist_title">4-Point Validity Checklist</string>
     <string name="rx_checklist_subtitle">Confirm all 4 points are clearly visible before returning to cart.</string>
     <string name="rx_check_doctor_title">Doctor Details</string>
@@ -472,7 +475,155 @@
     <string name="rx_full_strip_notice">Full-strip dispensing notice: Licensed partner pharmacies only dispense complete sealed strips or original manufacturer packs.</string>
     <string name="rx_confirm_cta">Confirm &amp; Return to Cart</string>
     <string name="rx_confirm_hint_select_file">Select a device file or sample Rx card first</string>
+    <string name="rx_confirm_hint_unreadable">Unreadable sample blocked — pick a readable Rx to continue</string>
     <string name="rx_confirm_hint_checklist">Check all 4 validity points to continue (%1$d/4)</string>
     <string name="rx_snackbar_saved">Prescription verified locally</string>
     <string name="rx_snackbar_removed">Prescription removed</string>
+
+    <!-- Phase 5 Carry-Over Polish -->
+    <string name="cart_group_subtotal_food_only">Food &amp; Bev subtotal</string>
+
+    <!-- Phase 6 WorkManager Notifications -->
+    <string name="notification_channel_order_updates">Order Updates</string>
+    <string name="notification_channel_order_updates_desc">Live rider dispatch, nearby arrival, and handover alerts.</string>
+    <string name="notif_dispatched_title">Rider dispatched · %1$s</string>
+    <string name="notif_dispatched_body">Arjun Verma (Honda Activa 6G) took the 2W bypass lane toward you.</string>
+    <string name="notif_nearby_title">Rider nearby · %1$s</string>
+    <string name="notif_nearby_body">Almost at your traffic lane! Keep your 4-digit delivery PIN ready.</string>
+    <string name="notif_handed_over_title">Order delivered · %1$s</string>
+    <string name="notif_handed_over_body">Handover complete! Tap to view summary or rate &amp; tip.</string>
+
+    <!-- Phase 6 Spotter Profile -->
+    <string name="profile_title">Spotter Profile</string>
+    <string name="profile_subtitle">Helps your 2W rider spot you fast in traffic</string>
+    <string name="demo_badge_label">DEMO</string>
+    <string name="spotter_windshield_badge_tag">WINDSHIELD SPOTTER BADGE</string>
+    <string name="spotter_delivery_pin_label">4-Digit Delivery PIN</string>
+    <string name="profile_regenerate_pin_cta">New PIN</string>
+    <string name="profile_edit_vehicle_title">Edit Vehicle Details</string>
+    <string name="vehicle_car">Car</string>
+    <string name="vehicle_auto">Auto</string>
+    <string name="vehicle_bike">Bike</string>
+    <string name="vehicle_cab">Cab</string>
+    <string name="profile_make_model_label">Make &amp; Model</string>
+    <string name="profile_color_label">Vehicle Color</string>
+    <string name="profile_plate_label">Plate Last 4 Characters</string>
+    <string name="profile_plate_helper">Enter exactly 4 letters or digits (e.g. 4821)</string>
+    <string name="profile_plate_error">Plate must be exactly 4 alphanumeric characters</string>
+    <string name="profile_landmark_note_label">Landmark Note for Rider</string>
+    <string name="spotter_preset_hazards">Hazard lights on · Left lane</string>
+    <string name="spotter_preset_metro_pillar">Near metro pillar</string>
+    <string name="spotter_preset_flyover">Under flyover shade</string>
+    <string name="spotter_preset_divider">Near divider gap</string>
+    <string name="profile_save_spotter_cta">Save Spotter Profile</string>
+    <string name="profile_saved_snackbar">Spotter profile saved</string>
+    <string name="profile_pin_regenerated_snackbar">New 4-digit delivery PIN generated</string>
+
+    <string name="profile_settings_title">Settings &amp; Demo</string>
+    <string name="profile_theme_label">Appearance</string>
+    <string name="profile_language_label">App Language</string>
+    <string name="language_english">English</string>
+    <string name="language_hindi">हिंदी</string>
+    <string name="profile_reset_safety_title">Reset Safety Gate</string>
+    <string name="profile_safety_status_ack">Acknowledged — tap to show again on next launch</string>
+    <string name="profile_safety_status_pending">Will show safety confirmation on next launch</string>
+    <string name="profile_safety_reset_snackbar">Safety Gate reset for next launch</string>
+    <string name="profile_open_demo_controls">Open Demo Controls</string>
+    <string name="profile_open_demo_controls_sub">Override jam severity, surge, radar &amp; errors</string>
+    <string name="profile_credits_title">MIT License &amp; Teardown Credits</string>
+    <string name="profile_credits_sub">Open-source notice and UX research attribution</string>
+    <string name="credits_mit_block">Jambites is an open-source offline-first Kotlin demo licensed under the MIT License (Copyright © 2026 Sanat Kumar Dhawan).</string>
+    <string name="credits_teardown_note">UX patterns were informed by public web teardowns summarized in docs/research/ALL-REA-TEARDOWNS-MERGED.md. No third-party logos, proprietary copy, or real user/patient data are bundled. Map tiles powered by OpenFreeMap / OpenStreetMap.</string>
+
+    <string name="profile_order_history_title">Order History</string>
+    <string name="profile_order_history_empty">No orders yet. Place a demo order from your cart to see live tracking and history here.</string>
+    <string name="profile_reorder_items_cta">Reorder items</string>
+    <string name="profile_track_live_cta">Track Live</string>
+    <string name="profile_view_summary_cta">View Summary</string>
+    <string name="profile_reorder_snackbar">Added %1$d items to cart</string>
+    <string name="profile_reorder_partial_snackbar">Added %1$d items (%2$d unavailable)</string>
+    <string name="profile_demo_reset_snackbar">Demo data reset</string>
+
+    <string name="demo_controls_sheet_title">Demo Controls</string>
+    <string name="demo_severity_label">Jam Severity Override</string>
+    <string name="demo_severity_auto">Auto</string>
+    <string name="demo_surge_label">Demo Rain / Peak Surge (+₹10)</string>
+    <string name="demo_surge_sub">Visible in Cart bill breakdown</string>
+    <string name="demo_force_radar_label">Force Offline Corridor Radar</string>
+    <string name="demo_arm_error_cta">Simulate Error</string>
+    <string name="demo_error_armed_short">Error Armed</string>
+    <string name="demo_error_armed_snackbar">Next network/order call will fail once to test Retry</string>
+    <string name="demo_reset_seed_cta">Reset Seed Data</string>
+
+    <!-- Order Stages -->
+    <string name="stage_placed">Placed</string>
+    <string name="stage_confirmed">Confirmed</string>
+    <string name="stage_preparing">Preparing</string>
+    <string name="stage_rider_assigned">Rider Assigned</string>
+    <string name="stage_dispatched">Dispatched</string>
+    <string name="stage_nearby">Nearby</string>
+    <string name="stage_verify_pin">Verify PIN</string>
+    <string name="stage_handed_over">Handed Over</string>
+    <string name="stage_cancelled">Cancelled</string>
+
+    <!-- Phase 6 Live Order Tracking -->
+    <string name="tracking_title">Live Order Tracking</string>
+    <string name="tracking_map_loading">Loading map…</string>
+    <string name="tracking_rider_pin_cd">Rider on two-wheeler bypass</string>
+    <string name="tracking_eta_countdown_min_sec">Arriving in %1$d min %2$d sec</string>
+    <string name="tracking_eta_countdown_sec">Arriving in %1$d sec</string>
+    <string name="tracking_eta_at_handoff">At handoff · Share PIN</string>
+    <string name="tracking_eta_delivered">Delivered</string>
+    <string name="tracking_active_layby_label">Active Safe Handoff Lay-By</string>
+    <string name="tracking_handoff_title">Traffic moved +%1$d m ahead</string>
+    <string name="tracking_handoff_accept">Update Handoff Point</string>
+    <string name="tracking_handoff_keep">Keep Current</string>
+    <string name="tracking_rider_assigning">Assigning nearby 2W rider…</string>
+    <string name="tracking_call_cta">Call</string>
+    <string name="tracking_call_rider_title">Call Rider (Simulated)</string>
+    <string name="tracking_call_rider_body">Demo placeholder for %1$s (%2$s). No real phone call is placed.</string>
+    <string name="tracking_spotter_look_for">Rider looks for your vehicle</string>
+    <string name="tracking_stepper_title">Live Progress</string>
+    <string name="tracking_pin_card_title">4-Digit Handover PIN</string>
+    <string name="tracking_show_pin">Show PIN</string>
+    <string name="tracking_hide_pin">Hide PIN</string>
+    <string name="tracking_pin_hint_value">Your PIN: %1$s</string>
+    <string name="tracking_pin_input_label">Enter 4-digit delivery PIN</string>
+    <string name="tracking_pin_error_wrong">Incorrect PIN. Check your Spotter Badge and try again.</string>
+    <string name="tracking_verify_pin_cta">Verify PIN &amp; Complete Handover</string>
+    <string name="tracking_complete_title">Handover Complete!</string>
+    <string name="tracking_complete_summary_format">%1$s · Total %2$s</string>
+    <string name="tracking_rate_tip_title">Rate &amp; Tip (Simulated)</string>
+    <string name="tracking_tip_none">No tip</string>
+    <string name="tracking_submit_rating_cta">Save Rating &amp; Tip</string>
+    <string name="tracking_thanks_rating_note">Thanks for your feedback! Saved locally.</string>
+    <string name="tracking_view_history_cta">View History</string>
+    <string name="tracking_demo_strip_title">Demo Quick Actions</string>
+    <string name="tracking_demo_advance_stage">Advance Stage</string>
+    <string name="tracking_demo_jump_jam">Jump Jam +500m</string>
+    <string name="tracking_demo_jump_pin">Jump to PIN</string>
+    <string name="tracking_demo_force_radar">Force Radar</string>
+    <string name="tracking_demo_radar_on">Radar Forced</string>
+    <string name="tracking_demo_pause">Pause Auto</string>
+    <string name="tracking_demo_resume">Resume Auto</string>
+    <string name="tracking_cancel_order_cta">Cancel Order (Demo)</string>
+    <string name="tracking_snackbar_completed">PIN verified — order handed over!</string>
+    <string name="tracking_snackbar_handoff_updated">Handoff lay-by updated</string>
+    <string name="tracking_snackbar_rating_saved">Rating &amp; tip saved</string>
+    <string name="tracking_snackbar_cancelled">Order cancelled</string>
+    <string name="tracking_order_cancelled_row">Order Cancelled</string>
+
+    <!-- Phase 6.5 Context-Aware Suggestions -->
+    <string name="section_suggested_for_you">Suggested for you</string>
+    <string name="section_suggested_for_you_sub">Based on past orders &amp; open shops ahead</string>
+    <string name="section_popular_ahead">Popular ahead on this route</string>
+    <string name="section_popular_ahead_sub">Express &amp; budget picks available right now</string>
+    <string name="suggestion_reason_reorder">Reorder · %1$s ahead</string>
+    <string name="suggestion_reason_similar">Past %1$s order · %2$s ahead</string>
+    <string name="suggestion_reason_category">From past orders · %1$s ahead</string>
+    <string name="suggestion_reason_express_under99">Express · Under ₹99</string>
+    <string name="suggestion_reason_popular">Popular · %1$s ahead</string>
+    <string name="suggestion_distance_eta_format">%1$s · %2$d–%3$d min</string>
+    <string name="demo_seed_past_orders_cta">Seed 2 Sample Past Orders</string>
+    <string name="demo_seed_past_orders_snackbar">2 sample past orders added — check Suggestions</string>
 </resources>

@@ -199,7 +199,7 @@
 
     <!-- Phase 3 Demo Hook Sheet -->
     <string name="demo_hook_title">डेमो कंट्रोल झलक</string>
-    <string name="demo_hook_subtitle">रडार फ़ॉलबैक और रीट्राई जाँचने के लिए फ़ेज़ 3 हुक। पूरे कंट्रोल फ़ेज़ 7 में आएँगे।</string>
+    <string name="demo_hook_subtitle">रडार फ़ॉलबैक, रीट्राई जाँच और सैंपल पिछले ऑर्डर के लिए डेमो टूल।</string>
     <string name="demo_hook_force_radar">ऑफ़लाइन कॉरिडोर रडार लागू करें</string>
     <string name="demo_hook_simulate_error">अगला कॉरिडोर एरर सिम्युलेट करें</string>
 
@@ -388,15 +388,17 @@
     <string name="cart_addons_subtitle">पानी, टिश्यू व हल्के स्नैक्स तुरंत जोड़ें</string>
 
     <string name="cart_apply_coupon_title">कूपन लगाएँ</string>
-    <string name="cart_coupons_available_format">%1$d अनलॉक · JAMFREE, COMMUTER25, FIRSTSTRIP देखें</string>
+    <string name="cart_coupons_available_format">%1$d अनलॉक · %2$s</string>
+    <string name="cart_coupons_none_unlocked">कोई कूपन अनलॉक नहीं · ऑफ़र देखने के लिए टैप करें</string>
     <string name="cart_coupon_applied_format">%1$s लागू है</string>
     <string name="cart_coupon_saving_format">इस ऑर्डर पर %1$s की बचत</string>
     <string name="cart_coupon_remove">हटाएँ</string>
     <string name="cart_coupon_apply">लगाएँ</string>
     <string name="cart_coupon_unlocked">अनलॉक</string>
+    <string name="cart_coupon_not_needed">आवश्यक नहीं</string>
     <string name="cart_coupon_locked">लॉक</string>
     <string name="cart_coupon_save_preview_format">इस कूपन से %1$s बचाएँ</string>
-    <string name="cart_coupon_jamfree_already_free">₹99 से ऊपर मुफ़्त डिलीवरी पहले से लागू है</string>
+    <string name="cart_coupon_jamfree_already_free">₹99 पर डिलीवरी पहले से मुफ़्त है</string>
     <string name="cart_coupons_sheet_title">कूपन व ऑफ़र</string>
     <string name="cart_coupons_sheet_subtitle">स्पष्ट शर्तें · तुरंत डेमो बचत झलक</string>
 
@@ -459,6 +461,7 @@
     <string name="rx_error_too_large">फ़ाइल 10 MB सीमा से बड़ी है। कृपया छोटी इमेज या PDF चुनें।</string>
     <string name="rx_error_unsupported_mime">फ़ाइल प्रकार समर्थित नहीं है। केवल JPG, PNG या PDF चुनें।</string>
     <string name="rx_error_read_failed">फ़ाइल जानकारी नहीं पढ़ी जा सकी। कोई दूसरी फ़ाइल या सैंपल पर्ची चुनें।</string>
+    <string name="rx_error_unreadable_sample">यह सैंपल पर्ची धुँधली या अस्पष्ट है। कृपया साफ़ सैंपल चुनें या नई फ़ोटो लें।</string>
     <string name="rx_checklist_title">4-पॉइंट वैधता चेकलिस्ट</string>
     <string name="rx_checklist_subtitle">कार्ट पर लौटने से पहले सभी 4 बिंदु स्पष्ट होने की पुष्टि करें।</string>
     <string name="rx_check_doctor_title">डॉक्टर विवरण</string>
@@ -472,7 +475,155 @@
     <string name="rx_full_strip_notice">पूरी स्ट्रिप नियम: लाइसेंस प्राप्त पार्टनर फ़ार्मेसी केवल पूरी सीलबंद स्ट्रिप या मूल पैक ही देती हैं।</string>
     <string name="rx_confirm_cta">पुष्टि करें और कार्ट पर लौटें</string>
     <string name="rx_confirm_hint_select_file">पहले डिवाइस फ़ाइल या सैंपल पर्ची कार्ड चुनें</string>
+    <string name="rx_confirm_hint_unreadable">अस्पष्ट सैंपल अवरुद्ध — आगे बढ़ने के लिए साफ़ पर्ची चुनें</string>
     <string name="rx_confirm_hint_checklist">आगे बढ़ने के लिए सभी 4 बिंदु चुनें (%1$d/4)</string>
     <string name="rx_snackbar_saved">पर्ची लोकल में सत्यापित हुई</string>
     <string name="rx_snackbar_removed">पर्ची हटाई गई</string>
+
+    <!-- Phase 5 Carry-Over Polish -->
+    <string name="cart_group_subtotal_food_only">खाना व पेय उप-योग</string>
+
+    <!-- Phase 6 WorkManager Notifications -->
+    <string name="notification_channel_order_updates">ऑर्डर अपडेट</string>
+    <string name="notification_channel_order_updates_desc">राइडर डिस्पैच, पास पहुँचने व डिलीवरी अलर्ट।</string>
+    <string name="notif_dispatched_title">राइडर रवाना · %1$s</string>
+    <string name="notif_dispatched_body">अर्जुन वर्मा (Honda Activa 6G) टू-व्हीलर बायपास लेन से आपकी ओर निकले हैं।</string>
+    <string name="notif_nearby_title">राइडर पास हैं · %1$s</string>
+    <string name="notif_nearby_body">आपकी लेन के पास पहुँच गए! कृपया 4-अंकीय डिलीवरी पिन तैयार रखें।</string>
+    <string name="notif_handed_over_title">ऑर्डर डिलीवर हुआ · %1$s</string>
+    <string name="notif_handed_over_body">हैंडओवर पूरा हुआ! सारांश या रेट व टिप के लिए टैप करें।</string>
+
+    <!-- Phase 6 Spotter Profile -->
+    <string name="profile_title">स्पॉटर प्रोफ़ाइल</string>
+    <string name="profile_subtitle">ट्रैफ़िक में राइडर को आपका वाहन जल्दी पहचानने में मदद करता है</string>
+    <string name="demo_badge_label">डेमो</string>
+    <string name="spotter_windshield_badge_tag">विंडशील्ड स्पॉटर बैज</string>
+    <string name="spotter_delivery_pin_label">4-अंकीय डिलीवरी पिन</string>
+    <string name="profile_regenerate_pin_cta">नया पिन</string>
+    <string name="profile_edit_vehicle_title">वाहन विवरण बदलें</string>
+    <string name="vehicle_car">कार</string>
+    <string name="vehicle_auto">ऑटो</string>
+    <string name="vehicle_bike">बाइक</string>
+    <string name="vehicle_cab">कैब</string>
+    <string name="profile_make_model_label">वाहन का नाम / मॉडल</string>
+    <string name="profile_color_label">वाहन का रंग</string>
+    <string name="profile_plate_label">नंबर प्लेट के आखिरी 4 अक्षर</string>
+    <string name="profile_plate_helper">ठीक 4 अक्षर या अंक लिखें (जैसे 4821)</string>
+    <string name="profile_plate_error">नंबर प्लेट में ठीक 4 अक्षर/अंक होने चाहिए</string>
+    <string name="profile_landmark_note_label">राइडर के लिए लैंडमार्क नोट</string>
+    <string name="spotter_preset_hazards">हैज़र्ड लाइट चालू · बाईं लेन</string>
+    <string name="spotter_preset_metro_pillar">मेट्रो पिलर के पास</string>
+    <string name="spotter_preset_flyover">फ़्लाईओवर की छाँव में</string>
+    <string name="spotter_preset_divider">डिवाइडर गैप के पास</string>
+    <string name="profile_save_spotter_cta">स्पॉटर प्रोफ़ाइल सहेजें</string>
+    <string name="profile_saved_snackbar">स्पॉटर प्रोफ़ाइल सहेजी गई</string>
+    <string name="profile_pin_regenerated_snackbar">नया 4-अंकीय डिलीवरी पिन बन गया</string>
+
+    <string name="profile_settings_title">सेटिंग्स व डेमो</string>
+    <string name="profile_theme_label">थीम</string>
+    <string name="profile_language_label">ऐप की भाषा</string>
+    <string name="language_english">English</string>
+    <string name="language_hindi">हिंदी</string>
+    <string name="profile_reset_safety_title">सेफ़्टी गेट रीसेट करें</string>
+    <string name="profile_safety_status_ack">पुष्टि हो चुकी — अगली बार फिर दिखाने के लिए टैप करें</string>
+    <string name="profile_safety_status_pending">अगली बार ऐप खुलने पर सेफ़्टी गेट दिखेगा</string>
+    <string name="profile_safety_reset_snackbar">सेफ़्टी गेट रीसेट किया गया</string>
+    <string name="profile_open_demo_controls">डेमो कंट्रोल खोलें</string>
+    <string name="profile_open_demo_controls_sub">जाम गंभीरता, सर्ज, रडार व एरर बदलें</string>
+    <string name="profile_credits_title">MIT लाइसेंस व टियरडाउन क्रेडिट</string>
+    <string name="profile_credits_sub">ओपन-सोर्स सूचना व UX रिसर्च श्रेय</string>
+    <string name="credits_mit_block">Jambites एक ओपन-सोर्स ऑफ़लाइन-फ़र्स्ट Kotlin डेमो है जो MIT लाइसेंस (© 2026 Sanat Kumar Dhawan) के तहत है।</string>
+    <string name="credits_teardown_note">UX पैटर्न docs/research/ALL-REA-TEARDOWNS-MERGED.md के सार्वजनिक वेब विश्लेषण पर आधारित हैं। कोई थर्ड-पार्टी लोगो या असली यूज़र डेटा शामिल नहीं है। मैप टाइल्स: OpenFreeMap / OpenStreetMap।</string>
+
+    <string name="profile_order_history_title">ऑर्डर इतिहास</string>
+    <string name="profile_order_history_empty">अभी कोई ऑर्डर नहीं है। लाइव ट्रैकिंग देखने के लिए कार्ट से डेमो ऑर्डर करें।</string>
+    <string name="profile_reorder_items_cta">फिर से ऑर्डर करें</string>
+    <string name="profile_track_live_cta">लाइव ट्रैक करें</string>
+    <string name="profile_view_summary_cta">सारांश देखें</string>
+    <string name="profile_reorder_snackbar">कार्ट में %1$d आइटम जोड़े गए</string>
+    <string name="profile_reorder_partial_snackbar">%1$d आइटम जोड़े गए (%2$d उपलब्ध नहीं)</string>
+    <string name="profile_demo_reset_snackbar">डेमो डेटा रीसेट हो गया</string>
+
+    <string name="demo_controls_sheet_title">डेमो कंट्रोल</string>
+    <string name="demo_severity_label">जाम गंभीरता चुनें</string>
+    <string name="demo_severity_auto">ऑटो</string>
+    <string name="demo_surge_label">डेमो बारिश / पीक सर्ज (+₹10)</string>
+    <string name="demo_surge_sub">कार्ट बिल में दिखेगा</string>
+    <string name="demo_force_radar_label">ऑफ़लाइन कॉरिडोर रडार चालू करें</string>
+    <string name="demo_arm_error_cta">एरर सिम्युलेट करें</string>
+    <string name="demo_error_armed_short">एरर तैयार</string>
+    <string name="demo_error_armed_snackbar">Retry जांचने के लिए अगला कॉल एक बार फेल होगा</string>
+    <string name="demo_reset_seed_cta">सीड डेटा रीसेट</string>
+
+    <!-- Order Stages -->
+    <string name="stage_placed">दर्ज</string>
+    <string name="stage_confirmed">पुष्टि हुई</string>
+    <string name="stage_preparing">तैयार हो रहा</string>
+    <string name="stage_rider_assigned">राइडर असाइन</string>
+    <string name="stage_dispatched">रवाना</string>
+    <string name="stage_nearby">पास पहुँच गया</string>
+    <string name="stage_verify_pin">पिन जाँचें</string>
+    <string name="stage_handed_over">सौंप दिया</string>
+    <string name="stage_cancelled">रद्द</string>
+
+    <!-- Phase 6 Live Order Tracking -->
+    <string name="tracking_title">लाइव ऑर्डर ट्रैकिंग</string>
+    <string name="tracking_map_loading">मैप लोड हो रहा है…</string>
+    <string name="tracking_rider_pin_cd">टू-व्हीलर बायपास पर राइडर</string>
+    <string name="tracking_eta_countdown_min_sec">%1$d मि %2$d से में पहुँच रहे हैं</string>
+    <string name="tracking_eta_countdown_sec">%1$d सेकंड में पहुँच रहे हैं</string>
+    <string name="tracking_eta_at_handoff">हैंडऑफ़ पर · पिन बताएँ</string>
+    <string name="tracking_eta_delivered">डिलीवर हुआ</string>
+    <string name="tracking_active_layby_label">सक्रिय सुरक्षित हैंडऑफ़ ले-बाय</string>
+    <string name="tracking_handoff_title">ट्रैफ़िक +%1$d मी आगे बढ़ा</string>
+    <string name="tracking_handoff_accept">हैंडऑफ़ पॉइंट बदलें</string>
+    <string name="tracking_handoff_keep">यही रखें</string>
+    <string name="tracking_rider_assigning">पास का राइडर खोज रहे हैं…</string>
+    <string name="tracking_call_cta">कॉल</string>
+    <string name="tracking_call_rider_title">राइडर को कॉल (डेमो)</string>
+    <string name="tracking_call_rider_body">%1$s (%2$s) के लिए डेमो डायलॉग। कोई असली कॉल नहीं लगेगी।</string>
+    <string name="tracking_spotter_look_for">राइडर आपका यह वाहन देखेंगे</string>
+    <string name="tracking_stepper_title">लाइव प्रगति</string>
+    <string name="tracking_pin_card_title">4-अंकीय हैंडओवर पिन</string>
+    <string name="tracking_show_pin">पिन दिखाएँ</string>
+    <string name="tracking_hide_pin">पिन छिपाएँ</string>
+    <string name="tracking_pin_hint_value">आपका पिन: %1$s</string>
+    <string name="tracking_pin_input_label">4-अंकीय डिलीवरी पिन लिखें</string>
+    <string name="tracking_pin_error_wrong">गलत पिन। स्पॉटर बैज देखकर फिर कोशिश करें।</string>
+    <string name="tracking_verify_pin_cta">पिन जाँचें और ऑर्डर पूरा करें</string>
+    <string name="tracking_complete_title">डिलीवरी पूरी हुई!</string>
+    <string name="tracking_complete_summary_format">%1$s · कुल %2$s</string>
+    <string name="tracking_rate_tip_title">रेटिंग और टिप (डेमो)</string>
+    <string name="tracking_tip_none">कोई टिप नहीं</string>
+    <string name="tracking_submit_rating_cta">रेटिंग व टिप सहेजें</string>
+    <string name="tracking_thanks_rating_note">धन्यवाद! आपकी रेटिंग लोकल में सहेजी गई।</string>
+    <string name="tracking_view_history_cta">इतिहास देखें</string>
+    <string name="tracking_demo_strip_title">डेमो क्विक एक्शन</string>
+    <string name="tracking_demo_advance_stage">अगला चरण</string>
+    <string name="tracking_demo_jump_jam">जाम +500m आगे</string>
+    <string name="tracking_demo_jump_pin">सीधे पिन पर जाएँ</string>
+    <string name="tracking_demo_force_radar">रडार चालू</string>
+    <string name="tracking_demo_radar_on">रडार चालू है</string>
+    <string name="tracking_demo_pause">ऑटो रोकें</string>
+    <string name="tracking_demo_resume">ऑटो चालू करें</string>
+    <string name="tracking_cancel_order_cta">ऑर्डर रद्द करें (डेमो)</string>
+    <string name="tracking_snackbar_completed">पिन सत्यापित — ऑर्डर मिल गया!</string>
+    <string name="tracking_snackbar_handoff_updated">हैंडऑफ़ ले-बाय अपडेट हुआ</string>
+    <string name="tracking_snackbar_rating_saved">रेटिंग व टिप सहेजी गई</string>
+    <string name="tracking_snackbar_cancelled">ऑर्डर रद्द किया गया</string>
+    <string name="tracking_order_cancelled_row">ऑर्डर रद्द हुआ</string>
+
+    <!-- Phase 6.5 Context-Aware Suggestions -->
+    <string name="section_suggested_for_you">आपके लिए सुझाव</string>
+    <string name="section_suggested_for_you_sub">पिछले ऑर्डर व आगे खुली दुकानों के आधार पर</string>
+    <string name="section_popular_ahead">इस रूट पर लोकप्रिय</string>
+    <string name="section_popular_ahead_sub">अभी उपलब्ध एक्सप्रेस व किफ़ायती विकल्प</string>
+    <string name="suggestion_reason_reorder">फिर से ऑर्डर · %1$s आगे</string>
+    <string name="suggestion_reason_similar">पिछला %1$s ऑर्डर · %2$s आगे</string>
+    <string name="suggestion_reason_category">पिछले ऑर्डर जैसा · %1$s आगे</string>
+    <string name="suggestion_reason_express_under99">एक्सप्रेस · ₹99 से कम</string>
+    <string name="suggestion_reason_popular">लोकप्रिय · %1$s आगे</string>
+    <string name="suggestion_distance_eta_format">%1$s · %2$d–%3$d मि</string>
+    <string name="demo_seed_past_orders_cta">2 सैंपल पिछले ऑर्डर जोड़ें</string>
+    <string name="demo_seed_past_orders_snackbar">2 सैंपल पिछले ऑर्डर जुड़े — सुझाव देखें</string>
 </resources>

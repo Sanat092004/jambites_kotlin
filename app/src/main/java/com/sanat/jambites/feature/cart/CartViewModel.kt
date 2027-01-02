@@ -37,12 +37,14 @@ class CartViewModel(
     private val preferencesRepository: PreferencesRepository,
     private val billCalculator: BillCalculator,
     val pricingConfig: PricingConfig,
+    private val cartSessionHolder: CartSessionHolder,
 ) : ViewModel() {
 
-    private val selectedCouponCode = MutableStateFlow<String?>(null)
-    private val paymentMode = MutableStateFlow(PaymentMode.UPI)
+    private val selectedCouponCode = cartSessionHolder.selectedCouponCode
+    private val paymentMode = cartSessionHolder.selectedPaymentMode
     private val isPlacingOrder = MutableStateFlow(false)
     private val placeOrderError = MutableStateFlow<String?>(null)
+    private val outgoingOrderSnapshot = MutableStateFlow<CartUiState?>(null)
 
     private val _uiState = MutableStateFlow(CartUiState())
     val uiState: StateFlow<CartUiState> = _uiState.asStateFlow()
@@ -129,7 +131,17 @@ class CartViewModel(
                     placeOrderError = controls.placeOrderError,
                 )
             }.collect { next ->
-                _uiState.value = next
+                val held = outgoingOrderSnapshot.value
+                if (held != null && next.cartItems.isEmpty()) {
+                    // Hold pre-order snapshot briefly during OrderTracking transition so Cart never
+                    // flashes "Your cart is empty" underneath the sliding OrderTracking screen.
+                    _uiState.value = held.copy(isPlacingOrder = false)
+                } else {
+                    if (next.cartItems.isNotEmpty()) {
+                        outgoingOrderSnapshot.value = null
+                    }
+                    _uiState.value = next
+                }
             }
         }
     }
@@ -169,7 +181,7 @@ class CartViewModel(
     fun applyCoupon(code: String) {
         val coupon = _uiState.value.availableCoupons.firstOrNull { it.code == code } ?: return
         if (!coupon.isEligible) return
-        selectedCouponCode.value = coupon.code
+        cartSessionHolder.setCouponCode(coupon.code)
         viewModelScope.launch {
             _events.send(CartEvent.CouponApplied(coupon.code))
         }
@@ -177,14 +189,14 @@ class CartViewModel(
 
     fun removeCoupon() {
         val previous = selectedCouponCode.value ?: return
-        selectedCouponCode.value = null
+        cartSessionHolder.clearCoupon()
         viewModelScope.launch {
             _events.send(CartEvent.CouponRemoved(previous))
         }
     }
 
     fun selectPaymentMode(mode: PaymentMode) {
-        paymentMode.value = mode
+        cartSessionHolder.setPaymentMode(mode)
     }
 
     fun setDynamicJamClearHandoff(enabled: Boolean) {
@@ -203,6 +215,10 @@ class CartViewModel(
         placeOrderError.value = null
     }
 
+    fun clearOutgoingSnapshot() {
+        outgoingOrderSnapshot.value = null
+    }
+
     fun placeOrder() {
         val snapshot = _uiState.value
         val corridor = snapshot.activeCorridor ?: return
@@ -210,6 +226,7 @@ class CartViewModel(
 
         isPlacingOrder.value = true
         placeOrderError.value = null
+        outgoingOrderSnapshot.value = snapshot
 
         viewModelScope.launch {
             val result = orderRepository.placeOrderAtomic(
@@ -227,10 +244,13 @@ class CartViewModel(
             isPlacingOrder.value = false
             when (result) {
                 is DataResult.Success -> {
-                    selectedCouponCode.value = null
+                    cartSessionHolder.clearCoupon()
+                    // Clear verified Rx locally so a future Rx cart always requires fresh verification.
+                    rxRepository.clearAllAttachments()
                     _events.send(CartEvent.OrderPlaced(result.data.id))
                 }
                 is DataResult.Failure -> {
+                    outgoingOrderSnapshot.value = null
                     placeOrderError.value = result.reason
                     _events.send(CartEvent.OrderFailed(result.reason))
                 }
@@ -275,7 +295,7 @@ class CartViewModel(
             val distinctVendors = group.items.map { it.vendor }.distinctBy { it.id }
             if (distinctVendors.isEmpty()) return 8 to 12
             val ranges = distinctVendors.map { VendorEtaCalculator.etaRange(it) }
-            val low = ranges.maxOf { it.first }
+            val low = ranges.minOf { it.first }
             val high = ranges.maxOf { it.second }
             return low to high
         }

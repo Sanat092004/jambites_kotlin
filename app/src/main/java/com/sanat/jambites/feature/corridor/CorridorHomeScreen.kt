@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
@@ -87,11 +88,15 @@ import com.sanat.jambites.core.util.JambitesFormat
 import com.sanat.jambites.core.util.observeIsOnline
 import com.sanat.jambites.domain.model.Corridor
 import com.sanat.jambites.domain.model.JamSeverity
+import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.model.QuickBundle
 import com.sanat.jambites.domain.model.RoadWaypoint
 import com.sanat.jambites.domain.model.Vendor
 import com.sanat.jambites.domain.model.VendorCategory
+import com.sanat.jambites.domain.recommendation.CorridorSuggestion
+import com.sanat.jambites.domain.recommendation.SuggestionReasonKind
 import com.sanat.jambites.domain.util.VendorEtaCalculator
+import com.sanat.jambites.feature.catalog.CartQuantityStepper
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -101,6 +106,7 @@ fun CorridorHomeRoute(
     snackbarHostState: SnackbarHostState,
     bottomBarPadding: PaddingValues,
     onOpenVendor: (String) -> Unit,
+    onOpenProduct: (String) -> Unit = {},
     onOpenDiscover: (initialCategory: String?, initialQuery: String) -> Unit,
     onOpenCart: () -> Unit,
     modifier: Modifier = Modifier,
@@ -115,6 +121,7 @@ fun CorridorHomeRoute(
     }
 
     val bundleUnavailableMsg = stringResource(R.string.snackbar_bundle_unavailable)
+    val sampleOrdersSeededMsg = stringResource(R.string.demo_seed_past_orders_snackbar)
     val snackbarScope = rememberCoroutineScope()
 
     LaunchedEffect(viewModel, language) {
@@ -128,6 +135,12 @@ fun CorridorHomeRoute(
                         snackbarHostState.showSingleSnackbar(message = bundleUnavailableMsg)
                     }
                 }
+                is CorridorEvent.SampleOrdersSeeded -> {
+                    snackbarJob?.cancel()
+                    snackbarJob = snackbarScope.launch {
+                        snackbarHostState.showSingleSnackbar(message = sampleOrdersSeededMsg)
+                    }
+                }
                 is CorridorEvent.ThemeSwitched -> Unit
             }
         }
@@ -138,14 +151,21 @@ fun CorridorHomeRoute(
         language = language,
         themeMode = themeMode,
         bottomBarPadding = bottomBarPadding,
-        onCorridorPickerOpen = viewModel::openCorridorPicker,
+        onCorridorPickerOpen = {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            viewModel.openCorridorPicker()
+        },
         onCorridorPickerDismiss = viewModel::closeCorridorPicker,
         onSelectCorridor = viewModel::selectCorridor,
         onRetryCorridor = viewModel::retryCorridorLoad,
-        onDemoOpen = viewModel::openDemoHook,
+        onDemoOpen = {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            viewModel.openDemoHook()
+        },
         onDemoDismiss = viewModel::closeDemoHook,
         onToggleOfflineRadarForced = viewModel::toggleOfflineRadarForced,
         onSimulateError = viewModel::triggerSimulatedErrorForCurrentCorridor,
+        onSeedSamplePastOrders = viewModel::seedSamplePastOrders,
         onToggleLanguage = viewModel::toggleLanguage,
         onCycleTheme = { viewModel.cycleTheme(themeMode) },
         onSelectMapMode = viewModel::setMapMode,
@@ -153,6 +173,10 @@ fun CorridorHomeRoute(
         onSelectFilter = viewModel::selectFilter,
         onResetFilters = { viewModel.selectFilter(CorridorFilter.ALL) },
         onQuickAddBundle = viewModel::quickAddBundle,
+        onAddProduct = viewModel::addProduct,
+        onIncrementProduct = viewModel::incrementProduct,
+        onDecrementProduct = viewModel::decrementProduct,
+        onOpenProduct = onOpenProduct,
         onVendorMarkerClick = { vendor ->
             viewModel.selectVendorMarker(vendor.id)
             onOpenVendor(vendor.id)
@@ -177,6 +201,7 @@ fun CorridorHomeScreen(
     onDemoDismiss: () -> Unit,
     onToggleOfflineRadarForced: () -> Unit,
     onSimulateError: () -> Unit,
+    onSeedSamplePastOrders: () -> Unit = {},
     onToggleLanguage: () -> Unit,
     onCycleTheme: () -> Unit,
     onSelectMapMode: (MapViewMode) -> Unit,
@@ -184,6 +209,10 @@ fun CorridorHomeScreen(
     onSelectFilter: (CorridorFilter) -> Unit,
     onResetFilters: () -> Unit,
     onQuickAddBundle: (QuickBundle) -> Unit,
+    onAddProduct: (Product) -> Unit = {},
+    onIncrementProduct: (String) -> Unit = {},
+    onDecrementProduct: (String) -> Unit = {},
+    onOpenProduct: (String) -> Unit = {},
     onVendorMarkerClick: (Vendor) -> Unit,
     onOpenDiscover: (initialCategory: String?, initialQuery: String) -> Unit,
     onOpenVendor: (String) -> Unit,
@@ -332,6 +361,42 @@ fun CorridorHomeScreen(
                     }
                 }
 
+                if (state.suggestions.isNotEmpty() && state.selectedFilter != CorridorFilter.SAFE_LAY_BYS) {
+                    SectionHeaderRow(
+                        title = stringResource(
+                            if (state.suggestionsIsColdStart) {
+                                R.string.section_popular_ahead
+                            } else {
+                                R.string.section_suggested_for_you
+                            },
+                        ),
+                        subtitle = stringResource(
+                            if (state.suggestionsIsColdStart) {
+                                R.string.section_popular_ahead_sub
+                            } else {
+                                R.string.section_suggested_for_you_sub
+                            },
+                        ),
+                        modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
+                    )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = JambitesSpacing.lg),
+                        horizontalArrangement = Arrangement.spacedBy(JambitesSpacing.md),
+                    ) {
+                        items(state.suggestions, key = { it.product.id }) { suggestion ->
+                            CorridorSuggestionCard(
+                                suggestion = suggestion,
+                                quantity = state.cartQuantities[suggestion.product.id] ?: 0,
+                                language = language,
+                                onClick = { onOpenProduct(suggestion.product.id) },
+                                onAdd = { onAddProduct(suggestion.product) },
+                                onIncrement = { onIncrementProduct(suggestion.product.id) },
+                                onDecrement = { onDecrementProduct(suggestion.product.id) },
+                            )
+                        }
+                    }
+                }
+
                 if (state.selectedFilter == CorridorFilter.SAFE_LAY_BYS) {
                     SectionHeaderRow(
                         title = stringResource(R.string.section_safe_laybys),
@@ -436,6 +501,7 @@ fun CorridorHomeScreen(
             offlineRadarForced = state.offlineRadarForced,
             onToggleOfflineRadar = onToggleOfflineRadarForced,
             onSimulateNextError = onSimulateError,
+            onSeedSamplePastOrders = onSeedSamplePastOrders,
             onDismiss = onDemoDismiss,
         )
     }
@@ -870,10 +936,9 @@ private fun SectionHeaderRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = JambitesTheme.colors
-    Row(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
             text = title,
@@ -1006,6 +1071,165 @@ private fun RescueBundleCard(
                         maxLines = 1,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CorridorSuggestionCard(
+    suggestion: CorridorSuggestion,
+    quantity: Int,
+    language: AppLanguage,
+    onClick: () -> Unit,
+    onAdd: () -> Unit,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+) {
+    val colors = JambitesTheme.colors
+    val product = suggestion.product
+    val vendor = suggestion.vendor
+    val title = if (language == AppLanguage.HINDI) product.nameHi else product.nameEn
+    val artType = when (product.category) {
+        VendorCategory.SNACKS -> CategoryArtType.SNACKS
+        VendorCategory.BEVERAGES -> CategoryArtType.DRINKS
+        VendorCategory.PHARMACY -> CategoryArtType.PHARMACY
+        VendorCategory.QUICK_ESSENTIALS -> CategoryArtType.ESSENTIALS
+    }
+    val (etaLow, etaHigh) = VendorEtaCalculator.etaRange(vendor)
+    val matchedLabel = if (language == AppLanguage.HINDI) {
+        suggestion.matchedItemNameHi ?: suggestion.matchedItemNameEn.orEmpty()
+    } else {
+        suggestion.matchedItemNameEn.orEmpty()
+    }
+    val reasonText = when (suggestion.reasonKind) {
+        SuggestionReasonKind.EXACT_REORDER -> stringResource(
+            R.string.suggestion_reason_reorder,
+            JambitesFormat.distance(suggestion.distanceAheadMeters),
+        )
+        SuggestionReasonKind.SIMILAR_PAST_ITEM -> stringResource(
+            R.string.suggestion_reason_similar,
+            matchedLabel,
+            JambitesFormat.distance(suggestion.distanceAheadMeters),
+        )
+        SuggestionReasonKind.SAME_CATEGORY_HISTORY -> stringResource(
+            R.string.suggestion_reason_category,
+            JambitesFormat.distance(suggestion.distanceAheadMeters),
+        )
+        SuggestionReasonKind.EXPRESS_UNDER_99 -> stringResource(R.string.suggestion_reason_express_under99)
+        SuggestionReasonKind.POPULAR_AHEAD -> stringResource(
+            R.string.suggestion_reason_popular,
+            JambitesFormat.distance(suggestion.distanceAheadMeters),
+        )
+    }
+
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .width(244.dp)
+            .height(168.dp),
+        shape = JambitesShapeTokens.card,
+        color = colors.surface,
+        border = BorderStroke(colors.borderStrokeWidth, colors.border),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(JambitesSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(JambitesSpacing.xs),
+        ) {
+            // Reason pill
+            Surface(
+                shape = JambitesShapeTokens.pill,
+                color = if (suggestion.reasonKind == SuggestionReasonKind.EXACT_REORDER ||
+                    suggestion.reasonKind == SuggestionReasonKind.SIMILAR_PAST_ITEM
+                ) {
+                    colors.primaryContainer
+                } else {
+                    colors.expressTealContainer
+                },
+            ) {
+                Text(
+                    text = reasonText,
+                    style = MaterialTheme.typography.labelSmall.tabular().copy(fontWeight = FontWeight.SemiBold),
+                    color = if (suggestion.reasonKind == SuggestionReasonKind.EXACT_REORDER ||
+                        suggestion.reasonKind == SuggestionReasonKind.SIMILAR_PAST_ITEM
+                    ) {
+                        colors.onPrimaryContainer
+                    } else {
+                        colors.onExpressTealContainer
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(JambitesSpacing.sm),
+            ) {
+                CategoryTileArt(type = artType, size = 48.dp)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.onSurface,
+                        minLines = 2,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.suggestion_distance_eta_format,
+                            JambitesFormat.distance(vendor.distanceAheadMeters),
+                            etaLow,
+                            etaHigh,
+                        ),
+                        style = MaterialTheme.typography.labelSmall.tabular(),
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = JambitesFormat.inrDecimal(product.priceInr),
+                        style = MaterialTheme.typography.titleSmall.tabular().copy(fontWeight = FontWeight.Bold),
+                        color = colors.onSurface,
+                    )
+                    if (product.mrpInr > product.priceInr) {
+                        Text(
+                            text = JambitesFormat.inrDecimal(product.mrpInr),
+                            style = MaterialTheme.typography.labelSmall.tabular().copy(
+                                textDecoration = TextDecoration.LineThrough,
+                            ),
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+                CartQuantityStepper(
+                    quantity = quantity,
+                    inStock = product.inStock,
+                    itemLabel = title,
+                    onAdd = onAdd,
+                    onIncrement = onIncrement,
+                    onDecrement = onDecrement,
+                )
             }
         }
     }

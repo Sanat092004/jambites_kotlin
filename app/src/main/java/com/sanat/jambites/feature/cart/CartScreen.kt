@@ -1,5 +1,9 @@
 package com.sanat.jambites.feature.cart
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,6 +67,7 @@ import com.sanat.jambites.core.designsystem.theme.JambitesSpacing
 import com.sanat.jambites.core.designsystem.theme.JambitesTheme
 import com.sanat.jambites.core.designsystem.theme.tabular
 import com.sanat.jambites.core.i18n.AppLanguage
+import com.sanat.jambites.core.notifications.NotificationHelper
 import com.sanat.jambites.core.util.JambitesFormat
 import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.pricing.PricingConfig
@@ -85,6 +91,32 @@ fun CartRoute(
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     var snackbarJob by remember { mutableStateOf<Job?>(null) }
+    var askedNotificationPermission by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { _ ->
+        // Graceful no-op if denied; always continue placing the order.
+        viewModel.placeOrder()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.clearOutgoingSnapshot()
+        }
+    }
+
+    val handlePlaceOrderClick: () -> Unit = {
+        val shouldAskPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !askedNotificationPermission &&
+            !NotificationHelper.hasNotificationPermission(context)
+        if (shouldAskPermission) {
+            askedNotificationPermission = true
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            viewModel.placeOrder()
+        }
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -133,7 +165,7 @@ fun CartRoute(
         onSelectPaymentMode = viewModel::selectPaymentMode,
         onToggleDynamicHandoff = viewModel::setDynamicJamClearHandoff,
         onToggleSafety = viewModel::setSafetyAcknowledged,
-        onPlaceOrder = viewModel::placeOrder,
+        onPlaceOrder = handlePlaceOrderClick,
         onOpenDiscover = onOpenDiscover,
         onOpenProduct = onOpenProduct,
         onOpenRxUpload = onOpenRxUpload,
@@ -342,6 +374,7 @@ fun CartScreen(
                                 appliedCoupon = state.bill.appliedCoupon,
                                 bill = state.bill,
                                 unlockedCount = state.availableCoupons.count { it.isEligible },
+                                coupons = state.availableCoupons,
                                 language = language,
                                 onOpenCoupons = { showCouponsSheet = true },
                                 onRemoveCoupon = onRemoveCoupon,

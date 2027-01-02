@@ -6,6 +6,7 @@ import com.sanat.jambites.domain.model.CartItem
 import com.sanat.jambites.domain.model.Corridor
 import com.sanat.jambites.domain.model.DataResult
 import com.sanat.jambites.domain.model.Order
+import com.sanat.jambites.domain.model.OrderItem
 import com.sanat.jambites.domain.model.OrderStage
 import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.model.QuickBundle
@@ -22,6 +23,7 @@ interface CorridorRepository {
     suspend fun fetchCorridor(corridorId: String): DataResult<Corridor>
     suspend fun ensureSeeded()
     suspend fun resetDemoData()
+    suspend fun seedSamplePastOrders()
 }
 
 interface CatalogRepository {
@@ -61,6 +63,7 @@ interface RxRepository {
 interface OrderRepository {
     fun observeOrders(): Flow<List<Order>>
     fun observeOrderWithEvents(orderId: String): Flow<Order?>
+    fun observeCompletedOrderItems(): Flow<List<OrderItem>>
     suspend fun placeOrderAtomic(
         corridor: Corridor,
         cartItems: List<CartItem>,

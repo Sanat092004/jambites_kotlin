@@ -11,6 +11,7 @@ import com.sanat.jambites.domain.model.Product
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 class BillCalculator(
     val config: PricingConfig = PricingConfig.Default,
@@ -19,8 +20,9 @@ class BillCalculator(
         combinedSubtotalInr: Double,
         pharmacySubtotalInr: Double,
     ): List<Coupon> {
-        val jamFreeShortfall = max(0.0, config.freeDeliveryThresholdInr - combinedSubtotalInr)
-        val jamFreeEligible = combinedSubtotalInr >= config.freeDeliveryThresholdInr
+        val jamFreeShortfall = max(0.0, config.jamFreeMinInr - combinedSubtotalInr)
+        val deliveryAlreadyFree = combinedSubtotalInr >= config.freeDeliveryThresholdInr
+        val jamFreeEligible = combinedSubtotalInr >= config.jamFreeMinInr && !deliveryAlreadyFree
 
         val commuterShortfall = max(0.0, config.commuterCouponMinInr - combinedSubtotalInr)
         val commuterEligible = combinedSubtotalInr >= config.commuterCouponMinInr
@@ -28,20 +30,29 @@ class BillCalculator(
         val firstStripShortfall = max(0.0, config.firstStripPharmacyMinInr - pharmacySubtotalInr)
         val firstStripEligible = pharmacySubtotalInr >= config.firstStripPharmacyMinInr
 
+        val jamFreeMax = (config.freeDeliveryThresholdInr - 1.0).toInt()
         return listOf(
             Coupon(
                 code = COUPON_JAMFREE,
                 titleEn = "Free Delivery",
                 titleHi = "मुफ़्त डिलीवरी",
-                descriptionEn = "Waives ₹${config.standardDeliveryFeeInr.toInt()} delivery on orders ₹${config.freeDeliveryThresholdInr.toInt()}+",
-                descriptionHi = "₹${config.freeDeliveryThresholdInr.toInt()}+ के ऑर्डर पर ₹${config.standardDeliveryFeeInr.toInt()} डिलीवरी माफ़",
-                minOrderInr = config.freeDeliveryThresholdInr,
+                descriptionEn = "Waives ₹${config.standardDeliveryFeeInr.toInt()} delivery on orders ₹${config.jamFreeMinInr.toInt()}–₹$jamFreeMax",
+                descriptionHi = "₹${config.jamFreeMinInr.toInt()}–₹$jamFreeMax के ऑर्डर पर ₹${config.standardDeliveryFeeInr.toInt()} डिलीवरी माफ़",
+                minOrderInr = config.jamFreeMinInr,
                 discountType = CouponDiscountType.FREE_DELIVERY,
                 discountValue = config.standardDeliveryFeeInr,
                 pharmacyOnly = false,
                 isEligible = jamFreeEligible,
-                lockedReasonEn = if (jamFreeEligible) null else "Add ₹${formatRupee(jamFreeShortfall)} more to unlock $COUPON_JAMFREE",
-                lockedReasonHi = if (jamFreeEligible) null else "$COUPON_JAMFREE के लिए ₹${formatRupee(jamFreeShortfall)} और जोड़ें",
+                lockedReasonEn = when {
+                    deliveryAlreadyFree -> "Delivery already free at ₹${config.freeDeliveryThresholdInr.toInt()}"
+                    jamFreeEligible -> null
+                    else -> "Add ₹${formatRupee(jamFreeShortfall)} more to unlock $COUPON_JAMFREE"
+                },
+                lockedReasonHi = when {
+                    deliveryAlreadyFree -> "₹${config.freeDeliveryThresholdInr.toInt()} पर डिलीवरी पहले से मुफ़्त है"
+                    jamFreeEligible -> null
+                    else -> "$COUPON_JAMFREE के लिए ₹${formatRupee(jamFreeShortfall)} और जोड़ें"
+                },
             ),
             Coupon(
                 code = COUPON_COMMUTER25,
@@ -118,12 +129,20 @@ class BillCalculator(
         val foodItems = items.filter { it.product.dispatchType == DispatchType.FOOD_BEV }
         val pharmacyItems = items.filter { it.product.dispatchType == DispatchType.PHARMACY }
 
-        val foodSubtotal = roundCurrency(foodItems.sumOf { it.lineSubtotalInr })
-        val pharmacySubtotal = roundCurrency(pharmacyItems.sumOf { it.lineSubtotalInr })
-        val combinedSubtotal = roundCurrency(foodSubtotal + pharmacySubtotal)
+        // Compute line subtotals, MRP total, and MRP savings in integer paise to prevent
+        // IEEE-754 ₹0.01 drift between displayed item prices and total savings.
+        val foodSubtotalPaise = foodItems.sumOf { toPaise(it.product.priceInr) * it.quantity }
+        val pharmacySubtotalPaise = pharmacyItems.sumOf { toPaise(it.product.priceInr) * it.quantity }
+        val combinedSubtotalPaise = foodSubtotalPaise + pharmacySubtotalPaise
+        val mrpTotalPaise = items.sumOf { toPaise(it.product.mrpInr) * it.quantity }
+        val mrpSavingsPaise = max(0L, mrpTotalPaise - combinedSubtotalPaise)
 
-        val mrpTotal = roundCurrency(items.sumOf { it.lineMrpTotalInr })
-        val mrpSavings = roundCurrency(max(0.0, mrpTotal - combinedSubtotal))
+        val foodSubtotal = fromPaise(foodSubtotalPaise)
+        val pharmacySubtotal = fromPaise(pharmacySubtotalPaise)
+        val combinedSubtotal = fromPaise(combinedSubtotalPaise)
+
+        val mrpTotal = fromPaise(mrpTotalPaise)
+        val mrpSavings = fromPaise(mrpSavingsPaise)
 
         val genericSavings = roundCurrency(
             genericSubstituteSavingsOverrideInr ?: computeGenericSavings(items, catalogProducts),
@@ -402,7 +421,11 @@ class BillCalculator(
         const val COUPON_COMMUTER25 = "COMMUTER25"
         const val COUPON_FIRSTSTRIP = "FIRSTSTRIP"
 
-        fun roundCurrency(value: Double): Double = (value * 100.0).roundToInt() / 100.0
+        fun toPaise(value: Double): Long = (value * 100.0).roundToLong()
+
+        fun fromPaise(paise: Long): Double = paise / 100.0
+
+        fun roundCurrency(value: Double): Double = fromPaise(toPaise(value))
 
         private fun formatRupee(value: Double): String {
             val rounded = value.roundToInt()

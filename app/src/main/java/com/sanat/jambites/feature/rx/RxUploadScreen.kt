@@ -266,6 +266,7 @@ fun RxUploadScreen(
                             RxValidationError.FILE_TOO_LARGE -> stringResource(R.string.rx_error_too_large)
                             RxValidationError.UNSUPPORTED_MIME -> stringResource(R.string.rx_error_unsupported_mime)
                             RxValidationError.READ_FAILED -> stringResource(R.string.rx_error_read_failed)
+                            RxValidationError.UNREADABLE_SAMPLE -> stringResource(R.string.rx_error_unreadable_sample)
                         }
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -447,6 +448,7 @@ fun RxUploadScreen(
                 if (!state.canConfirm) {
                     val hint = when {
                         state.selection == null -> stringResource(R.string.rx_confirm_hint_select_file)
+                        state.isUnreadableSample -> stringResource(R.string.rx_confirm_hint_unreadable)
                         !state.allPointsChecked -> stringResource(
                             R.string.rx_confirm_hint_checklist,
                             state.checkedPoints.size,

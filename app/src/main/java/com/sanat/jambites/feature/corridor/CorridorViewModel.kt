@@ -7,14 +7,17 @@ import com.sanat.jambites.core.i18n.LocaleController
 import com.sanat.jambites.domain.model.Corridor
 import com.sanat.jambites.domain.model.DataResult
 import com.sanat.jambites.domain.model.JamSeverity
+import com.sanat.jambites.domain.model.OrderItem
 import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.model.QuickBundle
 import com.sanat.jambites.domain.model.UserPreferences
 import com.sanat.jambites.domain.model.Vendor
 import com.sanat.jambites.domain.model.VendorCategory
+import com.sanat.jambites.domain.recommendation.CorridorSuggestionEngine
 import com.sanat.jambites.domain.repository.CartRepository
 import com.sanat.jambites.domain.repository.CatalogRepository
 import com.sanat.jambites.domain.repository.CorridorRepository
+import com.sanat.jambites.domain.repository.OrderRepository
 import com.sanat.jambites.domain.repository.PreferencesRepository
 import com.sanat.jambites.domain.simulation.SimulationController
 import kotlinx.coroutines.channels.Channel
@@ -32,6 +35,7 @@ class CorridorViewModel(
     private val corridorRepository: CorridorRepository,
     private val catalogRepository: CatalogRepository,
     private val cartRepository: CartRepository,
+    private val orderRepository: OrderRepository,
     private val preferencesRepository: PreferencesRepository,
     private val simulationController: SimulationController,
     private val localeController: LocaleController,
@@ -66,10 +70,16 @@ class CorridorViewModel(
                 combine(
                     simulationController.severityOverride,
                     simulationController.simulateErrorNextCall,
-                ) { severityOverride, errorArmed -> severityOverride to errorArmed },
-            ) { snapshot, (severityOverride, errorArmed) ->
-                Triple(snapshot, severityOverride, errorArmed)
-            }.collect { (snapshot, severityOverride, errorArmed) ->
+                    orderRepository.observeCompletedOrderItems(),
+                    cartRepository.observeCartItems(),
+                ) { severityOverride, errorArmed, completedItems, cartItems ->
+                    CorridorExtras(severityOverride, errorArmed, completedItems, cartItems.associate { it.product.id to it.quantity })
+                },
+            ) { snapshot, extras ->
+                snapshot to extras
+            }.collect { (snapshot, extras) ->
+                val severityOverride = extras.severityOverride
+                val errorArmed = extras.errorArmed
                 latestProducts = snapshot.allProducts
                 val activeCorridor = snapshot.corridors.find { it.id == snapshot.prefs.activeCorridorId }
                     ?: snapshot.corridors.firstOrNull()
@@ -94,6 +104,18 @@ class CorridorViewModel(
                 val effectiveSeverity = severityOverride ?: activeCorridor?.primarySeverity ?: JamSeverity.CLEAR
                 val (carEta, twoWheelerEta) = computeEtas(activeCorridor, severityOverride)
 
+                val suggestionResult = if (activeCorridor != null) {
+                    CorridorSuggestionEngine.rankSuggestions(
+                        activeCorridorId = activeCorridor.id,
+                        severity = effectiveSeverity,
+                        allProducts = snapshot.allProducts,
+                        allVendors = snapshot.allVendors,
+                        completedOrderItems = extras.completedOrderItems,
+                    )
+                } else {
+                    null
+                }
+
                 _uiState.update { current ->
                     val filtered = applyFilter(
                         vendors = corridorVendors,
@@ -116,6 +138,9 @@ class CorridorViewModel(
                         safeLayBys = activeCorridor?.safeLayBys.orEmpty(),
                         quickBundles = snapshot.bundles,
                         bundleTotalsInr = bundleTotals,
+                        suggestions = suggestionResult?.items.orEmpty(),
+                        suggestionsIsColdStart = suggestionResult?.isColdStart ?: true,
+                        cartQuantities = extras.cartQuantities,
                         offlineRadarForced = snapshot.prefs.offlineRadarForced,
                         simulateErrorNextCall = errorArmed,
                         simulatedSurgeEnabled = snapshot.prefs.simulatedSurgeEnabled,
@@ -322,6 +347,35 @@ class CorridorViewModel(
         }
     }
 
+    fun addProduct(product: Product) {
+        if (!product.inStock) return
+        viewModelScope.launch {
+            cartRepository.addItem(product, quantity = 1)
+        }
+    }
+
+    fun incrementProduct(productId: String) {
+        val current = _uiState.value.cartQuantities[productId] ?: 0
+        viewModelScope.launch {
+            cartRepository.updateQuantity(productId, current + 1)
+        }
+    }
+
+    fun decrementProduct(productId: String) {
+        val current = _uiState.value.cartQuantities[productId] ?: 0
+        viewModelScope.launch {
+            cartRepository.updateQuantity(productId, current - 1)
+        }
+    }
+
+    fun seedSamplePastOrders() {
+        viewModelScope.launch {
+            corridorRepository.seedSamplePastOrders()
+            _uiState.update { it.copy(isDemoHookOpen = false) }
+            _events.send(CorridorEvent.SampleOrdersSeeded)
+        }
+    }
+
     fun toggleLanguage() {
         localeController.toggleLanguage()
     }
@@ -340,4 +394,11 @@ private data class CorridorBundleSnapshot(
     val allVendors: List<Vendor>,
     val allProducts: List<Product>,
     val bundles: List<QuickBundle>,
+)
+
+private data class CorridorExtras(
+    val severityOverride: JamSeverity?,
+    val errorArmed: Boolean,
+    val completedOrderItems: List<OrderItem>,
+    val cartQuantities: Map<String, Int>,
 )

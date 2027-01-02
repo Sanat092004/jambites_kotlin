@@ -18,6 +18,7 @@ enum class RxValidationError {
     FILE_TOO_LARGE,
     UNSUPPORTED_MIME,
     READ_FAILED,
+    UNREADABLE_SAMPLE,
 }
 
 data class RxUploadUiState(
@@ -30,8 +31,11 @@ data class RxUploadUiState(
     val allPointsChecked: Boolean
         get() = checkedPoints.containsAll(RxCheckPoint.entries)
 
+    val isUnreadableSample: Boolean
+        get() = selection?.sampleVariant?.isBlurryDemo == true
+
     val canConfirm: Boolean
-        get() = selection != null && allPointsChecked && !isSaving
+        get() = selection != null && !isUnreadableSample && allPointsChecked && !isSaving
 }
 
 sealed interface RxUploadEvent {

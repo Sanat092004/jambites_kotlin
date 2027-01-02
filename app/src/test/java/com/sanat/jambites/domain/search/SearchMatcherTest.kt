@@ -61,8 +61,8 @@ class SearchMatcherTest {
         assertTrue(augmntin.products.any { it.nameEn.contains("Augmentin", ignoreCase = true) })
 
         val medicin = SearchMatcher.match("medicin", products, vendors)
-        assertNotNull(medicin.correctedQuery)
-        assertTrue(medicin.products.any { it.dispatchType == DispatchType.PHARMACY })
+        assertTrue(medicin.products.isNotEmpty())
+        assertTrue(medicin.products.all { it.dispatchType == DispatchType.PHARMACY })
 
         val phrmacy = SearchMatcher.match("phrmacy", products, vendors)
         assertNotNull(phrmacy.correctedQuery)

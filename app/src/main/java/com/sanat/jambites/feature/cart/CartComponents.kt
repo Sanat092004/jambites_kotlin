@@ -28,9 +28,9 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ElectricRickshaw
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.LocalPharmacy
@@ -217,12 +217,13 @@ fun CartDispatchSectionCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val hasEssentials = group.items.any { it.product.category == VendorCategory.QUICK_ESSENTIALS }
                 Text(
                     text = stringResource(
-                        if (isPharmacy) {
-                            R.string.cart_group_subtotal_pharmacy
-                        } else {
-                            R.string.cart_group_subtotal_food
+                        when {
+                            isPharmacy -> R.string.cart_group_subtotal_pharmacy
+                            hasEssentials -> R.string.cart_group_subtotal_food
+                            else -> R.string.cart_group_subtotal_food_only
                         },
                     ),
                     style = MaterialTheme.typography.labelMedium,
@@ -608,6 +609,7 @@ fun CouponLauncherCard(
     appliedCoupon: Coupon?,
     bill: BillBreakdown,
     unlockedCount: Int,
+    coupons: List<Coupon> = emptyList(),
     language: AppLanguage,
     onOpenCoupons: () -> Unit,
     onRemoveCoupon: () -> Unit,
@@ -674,11 +676,48 @@ fun CouponLauncherCard(
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.onSurface,
                     )
+                    val unlockedCodes = coupons
+                        .filter {
+                            it.isEligible &&
+                                !(it.discountType == CouponDiscountType.FREE_DELIVERY && bill.isFreeDeliveryUnlocked)
+                        }
+                        .map { it.code }
                     Text(
-                        text = stringResource(R.string.cart_coupons_available_format, unlockedCount),
+                        text = if (unlockedCodes.isNotEmpty()) {
+                            stringResource(
+                                R.string.cart_coupons_available_format,
+                                unlockedCodes.size,
+                                unlockedCodes.joinToString(", "),
+                            )
+                        } else {
+                            stringResource(R.string.cart_coupons_none_unlocked)
+                        },
                         style = MaterialTheme.typography.bodySmall.tabular(),
-                        color = if (unlockedCount > 0) colors.clearEmerald else colors.onSurfaceVariant,
+                        color = if (unlockedCodes.isNotEmpty()) colors.clearEmerald else colors.onSurfaceVariant,
                     )
+                    val nextLocked = coupons
+                        .filter {
+                            !it.isEligible &&
+                                !it.pharmacyOnly &&
+                                !(it.discountType == CouponDiscountType.FREE_DELIVERY && bill.isFreeDeliveryUnlocked)
+                        }
+                        .minByOrNull { it.minOrderInr }
+                    if (nextLocked != null) {
+                        val hintText = if (language == AppLanguage.HINDI) {
+                            nextLocked.lockedReasonHi
+                        } else {
+                            nextLocked.lockedReasonEn
+                        }
+                        if (!hintText.isNullOrBlank()) {
+                            Text(
+                                text = hintText,
+                                style = MaterialTheme.typography.labelSmall.tabular(),
+                                color = colors.primaryText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -763,6 +802,7 @@ fun CouponsSheetContent(
                 shape = JambitesShapeTokens.card,
                 color = when {
                     isApplied -> colors.clearEmeraldContainer
+                    isJamFreeAlreadyFree -> colors.surfaceSubtle.copy(alpha = 0.55f)
                     coupon.isEligible -> colors.surface
                     else -> colors.surfaceSubtle.copy(alpha = 0.7f)
                 },
@@ -770,6 +810,7 @@ fun CouponsSheetContent(
                     width = if (isApplied) 1.5.dp else colors.borderStrokeWidth,
                     color = when {
                         isApplied -> colors.clearEmerald
+                        isJamFreeAlreadyFree -> colors.clearEmerald.copy(alpha = 0.45f)
                         coupon.isEligible -> colors.border
                         else -> colors.border.copy(alpha = 0.35f)
                     },
@@ -823,6 +864,29 @@ fun CouponsSheetContent(
                                         )
                                         Text(
                                             text = stringResource(R.string.cart_coupon_unlocked),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = colors.onClearEmeraldContainer,
+                                        )
+                                    }
+                                }
+                            } else if (isJamFreeAlreadyFree) {
+                                Surface(
+                                    shape = JambitesShapeTokens.pill,
+                                    color = colors.clearEmeraldContainer.copy(alpha = 0.65f),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = null,
+                                            tint = colors.clearEmerald,
+                                            modifier = Modifier.size(12.dp),
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.cart_coupon_not_needed),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = colors.onClearEmeraldContainer,
                                         )
@@ -896,18 +960,18 @@ fun CouponsSheetContent(
                     )
 
                     when {
+                        isJamFreeAlreadyFree -> {
+                            Text(
+                                text = lockedReason ?: stringResource(R.string.cart_coupon_jamfree_already_free),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.clearEmerald,
+                            )
+                        }
                         !coupon.isEligible && !lockedReason.isNullOrBlank() -> {
                             Text(
                                 text = lockedReason,
                                 style = MaterialTheme.typography.labelMedium.tabular(),
                                 color = colors.primaryText,
-                            )
-                        }
-                        isJamFreeAlreadyFree -> {
-                            Text(
-                                text = stringResource(R.string.cart_coupon_jamfree_already_free),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colors.clearEmerald,
                             )
                         }
                         coupon.isEligible -> {
@@ -938,7 +1002,7 @@ fun SpotterPreviewCard(
     val colors = JambitesTheme.colors
     val vehicleIcon = when (profile.vehicleType) {
         VehicleType.TWO_WHEELER -> Icons.Rounded.TwoWheeler
-        VehicleType.AUTO -> Icons.Rounded.DirectionsBike
+        VehicleType.AUTO -> Icons.Rounded.ElectricRickshaw
         VehicleType.CAR, VehicleType.CAB -> Icons.Rounded.DirectionsCar
     }
 

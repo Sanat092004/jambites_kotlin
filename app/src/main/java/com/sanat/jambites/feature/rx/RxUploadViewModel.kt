@@ -51,6 +51,11 @@ class RxUploadViewModel(
                             sampleVariant = sampleVariant,
                         ),
                         checkedPoints = latest.checklistConfirmed,
+                        validationError = if (sampleVariant?.isBlurryDemo == true) {
+                            RxValidationError.UNREADABLE_SAMPLE
+                        } else {
+                            null
+                        },
                     )
                 }
             }
@@ -112,7 +117,11 @@ class RxUploadViewModel(
                     sampleVariant = variant,
                 ),
                 checkedPoints = emptySet(),
-                validationError = null,
+                validationError = if (variant.isBlurryDemo) {
+                    RxValidationError.UNREADABLE_SAMPLE
+                } else {
+                    null
+                },
             )
         }
     }
@@ -150,6 +159,10 @@ class RxUploadViewModel(
     fun confirmAndSave() {
         val current = _uiState.value
         val selection = current.selection ?: return
+        if (current.isUnreadableSample) {
+            _uiState.update { it.copy(validationError = RxValidationError.UNREADABLE_SAMPLE) }
+            return
+        }
         if (!current.allPointsChecked || current.isSaving) return
 
         _uiState.update { it.copy(isSaving = true, validationError = null) }

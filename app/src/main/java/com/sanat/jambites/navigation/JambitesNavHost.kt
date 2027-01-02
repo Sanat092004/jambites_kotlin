@@ -80,8 +80,10 @@ import com.sanat.jambites.feature.catalog.ProductDetailRoute
 import com.sanat.jambites.feature.catalog.VendorDetailRoute
 import com.sanat.jambites.feature.corridor.CorridorHomeRoute
 import com.sanat.jambites.feature.discover.DiscoverRoute
+import com.sanat.jambites.feature.profile.ProfileSpotterRoute
 import com.sanat.jambites.feature.rx.RxUploadRoute
 import com.sanat.jambites.feature.safety.SafetyGateRoute
+import com.sanat.jambites.feature.tracking.OrderTrackingRoute
 import kotlinx.coroutines.flow.StateFlow
 
 private data class BottomTabItem(
@@ -106,6 +108,8 @@ fun JambitesAppShell(
     cachedProducts: List<Product>,
     language: AppLanguage,
     themeMode: ThemeMode,
+    deepLinkOrderId: String? = null,
+    onDeepLinkConsumed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val totalCartCount by cartCountFlow.collectAsState()
@@ -139,6 +143,16 @@ fun JambitesAppShell(
     // Dismiss any visible non-cart snackbar immediately when navigating away.
     LaunchedEffect(currentKey) {
         snackbarHostState.currentSnackbarData?.dismiss()
+    }
+
+    // Handle notification deep-link straight into OrderTracking(orderId).
+    LaunchedEffect(deepLinkOrderId) {
+        val targetId = deepLinkOrderId ?: return@LaunchedEffect
+        snackbarHostState.currentSnackbarData?.dismiss()
+        if (backStack.lastOrNull() != JambitesRoute.OrderTracking(targetId)) {
+            backStack.add(JambitesRoute.OrderTracking(targetId))
+        }
+        onDeepLinkConsumed()
     }
 
     fun dismissSnackbarNow() {
@@ -180,7 +194,8 @@ fun JambitesAppShell(
 
     val snackbarBottomOffset by animateDpAsState(
         targetValue = when {
-            currentKey is JambitesRoute.CartCheckout && totalCartCount > 0 -> bottomBarOverlayHeight + 88.dp
+            currentKey is JambitesRoute.CartCheckout && totalCartCount > 0 -> bottomBarOverlayHeight + 96.dp
+            currentKey is JambitesRoute.ProfileSpotter -> bottomBarOverlayHeight + 8.dp
             showBottomBar -> bottomBarOverlayHeight + 16.dp
             currentKey is JambitesRoute.VendorDetail && totalCartCount > 0 -> 82.dp
             currentKey is JambitesRoute.ProductDetail -> 76.dp
@@ -233,6 +248,10 @@ fun JambitesAppShell(
                             onOpenVendor = { vendorId ->
                                 dismissSnackbarNow()
                                 backStack.add(JambitesRoute.VendorDetail(vendorId))
+                            },
+                            onOpenProduct = { productId ->
+                                dismissSnackbarNow()
+                                backStack.add(JambitesRoute.ProductDetail(productId))
                             },
                             onOpenDiscover = { category, query ->
                                 openDiscover(category, query)
@@ -352,31 +371,31 @@ fun JambitesAppShell(
                     }
 
                     entry<JambitesRoute.OrderTracking> { route ->
-                        UpcomingPhasePlaceholder(
-                            title = stringResource(R.string.placeholder_tracking_title),
-                            phaseNote = stringResource(R.string.placeholder_phase_6_note),
-                            detail = stringResource(R.string.placeholder_id_format, route.orderId),
-                            contentPadding = PaddingValues(bottom = 24.dp),
-                            canNavigateBack = backStack.size > 1,
+                        OrderTrackingRoute(
+                            orderId = route.orderId,
+                            language = language,
+                            snackbarHostState = snackbarHostState,
                             onBack = {
                                 if (backStack.size > 1) {
                                     dismissSnackbarNow()
                                     backStack.removeAt(backStack.lastIndex)
                                 }
                             },
-                            onGoCorridor = { navigateTopLevel(JambitesRoute.CorridorHome) },
+                            onBackToCorridor = { navigateTopLevel(JambitesRoute.CorridorHome) },
+                            onViewHistory = { navigateTopLevel(JambitesRoute.ProfileSpotter) },
                         )
                     }
 
                     entry<JambitesRoute.ProfileSpotter> {
-                        UpcomingPhasePlaceholder(
-                            title = stringResource(R.string.tab_profile),
-                            phaseNote = stringResource(R.string.placeholder_phase_6_note),
-                            detail = null,
-                            contentPadding = topLevelBottomPadding,
-                            canNavigateBack = false,
-                            onBack = {},
-                            onGoCorridor = { navigateTopLevel(JambitesRoute.CorridorHome) },
+                        ProfileSpotterRoute(
+                            language = language,
+                            snackbarHostState = snackbarHostState,
+                            bottomBarPadding = topLevelBottomPadding,
+                            onOpenOrderTracking = { orderId ->
+                                dismissSnackbarNow()
+                                backStack.add(JambitesRoute.OrderTracking(orderId))
+                            },
+                            onOpenCart = { navigateTopLevel(JambitesRoute.CartCheckout) },
                         )
                     }
                 },
@@ -524,8 +543,8 @@ fun JambitesAppShell(
 }
 
 private fun forwardTransition(): ContentTransform =
-    (slideInHorizontally(tween(240)) { it / 6 } + fadeIn(tween(200))) togetherWith
-        (slideOutHorizontally(tween(220)) { -it / 8 } + fadeOut(tween(160)))
+    slideInHorizontally(tween(240)) { it } togetherWith
+        slideOutHorizontally(tween(220)) { -it / 6 }
 
 private fun popTransition(): ContentTransform =
     (slideInHorizontally(tween(240)) { -it / 6 } + fadeIn(tween(200))) togetherWith

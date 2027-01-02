@@ -191,6 +191,16 @@ interface OrderDao {
     @Query(
         """
         SELECT * FROM order_items
+        WHERE status = 'HANDED_OVER'
+          AND completedAtEpochMs IS NOT NULL
+        ORDER BY completedAtEpochMs DESC
+        """,
+    )
+    fun observeAllCompletedOrderItems(): Flow<List<OrderItemEntity>>
+
+    @Query(
+        """
+        SELECT * FROM order_items
         WHERE corridorId = :corridorId
           AND status = 'HANDED_OVER'
           AND completedAtEpochMs IS NOT NULL

@@ -172,6 +172,7 @@ fun DemoHookSheet(
     offlineRadarForced: Boolean,
     onToggleOfflineRadar: () -> Unit,
     onSimulateNextError: () -> Unit,
+    onSeedSamplePastOrders: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val colors = JambitesTheme.colors
@@ -266,6 +267,21 @@ fun DemoHookSheet(
                     text = stringResource(R.string.demo_hook_simulate_error),
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.jamCrimson,
+                )
+            }
+
+            OutlinedButton(
+                onClick = onSeedSamplePastOrders,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = JambitesSpacing.minTouchTarget),
+                shape = JambitesShapeTokens.pill,
+                border = BorderStroke(colors.borderStrokeWidth, colors.expressTeal),
+            ) {
+                Text(
+                    text = stringResource(R.string.demo_seed_past_orders_cta),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.expressTeal,
                 )
             }
         }

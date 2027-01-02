@@ -27,7 +27,9 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -615,6 +617,40 @@ fun CorridorMapView(
                     }
                 }
             }
+            }
+
+            // Subtle theme-matched loading pill while OpenFreeMap fetches initial vector tiles.
+            if (!isStyleReady) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(colors.background.copy(alpha = 0.85f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        shape = JambitesShapeTokens.pill,
+                        color = colors.surface,
+                        border = BorderStroke(colors.borderStrokeWidth, colors.border),
+                        shadowElevation = 2.dp,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = JambitesSpacing.md, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(JambitesSpacing.xs),
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                strokeWidth = 2.dp,
+                                color = colors.primary,
+                            )
+                            Text(
+                                text = stringResource(R.string.tracking_map_loading),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
             }
 
             // Compact Lock / Move map pill prevents accidental pan/zoom during vertical scrolling.
