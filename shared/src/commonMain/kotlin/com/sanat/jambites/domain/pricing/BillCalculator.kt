@@ -10,7 +10,6 @@ import com.sanat.jambites.domain.model.DispatchType
 import com.sanat.jambites.domain.model.Product
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 class BillCalculator(
@@ -428,11 +427,15 @@ class BillCalculator(
         fun roundCurrency(value: Double): Double = fromPaise(toPaise(value))
 
         private fun formatRupee(value: Double): String {
-            val rounded = value.roundToInt()
-            return if (kotlin.math.abs(value - rounded) < 0.01) {
-                rounded.toString()
+            val paise = toPaise(value)
+            val sign = if (paise < 0L) "-" else ""
+            val absPaise = kotlin.math.abs(paise)
+            val whole = absPaise / 100L
+            val frac = absPaise % 100L
+            return if (frac == 0L) {
+                "$sign$whole"
             } else {
-                "%.2f".format(value)
+                "$sign$whole.${frac.toString().padStart(2, '0')}"
             }
         }
     }

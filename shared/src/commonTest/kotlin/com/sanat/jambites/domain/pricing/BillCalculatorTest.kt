@@ -5,14 +5,14 @@ import com.sanat.jambites.domain.model.DispatchType
 import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.model.Vendor
 import com.sanat.jambites.domain.model.VendorCategory
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
- * Pure Kotlin/JUnit4 pricing & coupon boundary tests (no Android deps; KMP commonTest-ready).
+ * Multiplatform pricing & coupon boundary tests running on Android host and iOS Simulator.
  */
 class BillCalculatorTest {
 
@@ -169,6 +169,10 @@ class BillCalculatorTest {
         assertNull(bill48.appliedCoupon)
         assertEquals(19.0, bill48.deliveryFeeInr, 0.001)
         assertEquals(0.0, bill48.couponDiscountInr, 0.001)
+
+        // Fractional shortfall exercises pure-Kotlin formatRupee (no String.format on KMP)
+        val jamFreeAt4850 = calculator.evaluateCoupons(48.5, 0.0).first { it.code == BillCalculator.COUPON_JAMFREE }
+        assertEquals("Add ₹0.50 more to unlock JAMFREE", jamFreeAt4850.lockedReasonEn)
 
         val bill49 = calculator.calculate(listOf(foodItem(price = 49.0)), selectedCouponCode = BillCalculator.COUPON_JAMFREE)
         assertEquals(BillCalculator.COUPON_JAMFREE, bill49.appliedCoupon?.code)

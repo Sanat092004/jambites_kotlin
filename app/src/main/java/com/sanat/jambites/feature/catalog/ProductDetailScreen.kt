@@ -268,11 +268,12 @@ fun ProductDetailScreen(
                         )
                     }
 
-                    if (!product.saltComposition.isNullOrBlank()) {
+                    val saltComposition = product.saltComposition
+                    if (!saltComposition.isNullOrBlank()) {
                         item(key = "pdp_composition") {
                             SaltCompositionCard(
-                                saltComposition = product.saltComposition,
-                                onClick = { onSearchComposition(product.saltComposition) },
+                                saltComposition = saltComposition,
+                                onClick = { onSearchComposition(saltComposition) },
                                 modifier = Modifier.padding(horizontal = JambitesSpacing.lg),
                             )
                         }

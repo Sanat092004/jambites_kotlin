@@ -9,22 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * Supported visual modes. DAYLIGHT_HIGH_GLARE is the default for outdoor/sunlight readability.
- */
-enum class ThemeMode {
-    DAYLIGHT_HIGH_GLARE,
-    DARK,
-    SYSTEM,
-    ;
-
-    fun next(): ThemeMode = when (this) {
-        DAYLIGHT_HIGH_GLARE -> DARK
-        DARK -> SYSTEM
-        SYSTEM -> DAYLIGHT_HIGH_GLARE
-    }
-}
-
 @Immutable
 data class JambitesColors(
     val isDark: Boolean,

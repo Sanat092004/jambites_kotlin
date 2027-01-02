@@ -4,7 +4,6 @@ import com.sanat.jambites.domain.model.DispatchType
 import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.model.Vendor
 import com.sanat.jambites.domain.model.VendorCategory
-import java.util.Locale
 
 data class SearchMatchResult(
     val products: List<Product>,
@@ -20,9 +19,6 @@ data class SearchMatchResult(
  * 4. Damerau-Levenshtein fuzzy typo correction (transpositions like "chia" -> "chai")
  */
 object SearchMatcher {
-
-    private val NON_WORD_REGEX = Regex("[^\\p{L}\\p{M}\\p{N}\\s]+")
-    private val WHITESPACE_REGEX = Regex("\\s+")
 
     private val PHARMACY_INTENT_TOKENS: Set<String> = setOf(
         "medicine", "medicines", "med", "meds", "tablet", "tablets", "tab", "tabs",
@@ -90,11 +86,22 @@ object SearchMatcher {
         "cable" to setOf("cable", "usb", "charger", "केबल"),
     )
 
-    fun normalize(raw: String): String =
-        raw.lowercase(Locale.ROOT)
-            .replace(NON_WORD_REGEX, " ")
-            .replace(WHITESPACE_REGEX, " ")
-            .trim()
+    fun normalize(raw: String): String = buildString(raw.length) {
+        var lastWasSpace = true
+        for (ch in raw.lowercase()) {
+            val keep = ch.isLetterOrDigit() ||
+                ch.category == CharCategory.NON_SPACING_MARK ||
+                ch.category == CharCategory.COMBINING_SPACING_MARK ||
+                ch.category == CharCategory.ENCLOSING_MARK
+            if (keep) {
+                append(ch)
+                lastWasSpace = false
+            } else if (!lastWasSpace) {
+                append(' ')
+                lastWasSpace = true
+            }
+        }
+    }.trim()
 
     fun tokenize(raw: String): List<String> {
         val norm = normalize(raw)

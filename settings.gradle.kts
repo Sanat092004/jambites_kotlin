@@ -28,3 +28,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Jambites"
 include(":app")
+include(":shared")

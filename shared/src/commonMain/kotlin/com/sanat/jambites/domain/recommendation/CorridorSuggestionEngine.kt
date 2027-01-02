@@ -5,7 +5,8 @@ import com.sanat.jambites.domain.model.OrderItem
 import com.sanat.jambites.domain.model.OrderStage
 import com.sanat.jambites.domain.model.Product
 import com.sanat.jambites.domain.model.Vendor
-import java.util.Locale
+import com.sanat.jambites.domain.search.SearchMatcher
+import kotlin.time.Clock
 
 enum class SuggestionReasonKind {
     EXACT_REORDER,
@@ -44,7 +45,6 @@ object CorridorSuggestionEngine {
     private const val WEIGHT_CONTEXT = 0.10
 
     private const val DAY_MS = 24L * 60L * 60L * 1000L
-    private val NON_WORD_REGEX = Regex("[^\\p{L}\\p{M}\\p{N}\\s]+")
 
     private val BROAD_TAGS = setOf(
         "under99", "hot", "cold", "rx", "nppa", "generic", "substitute", "otc",
@@ -64,7 +64,7 @@ object CorridorSuggestionEngine {
         allProducts: List<Product>,
         allVendors: List<Vendor>,
         completedOrderItems: List<OrderItem>,
-        nowEpochMs: Long = System.currentTimeMillis(),
+        nowEpochMs: Long = Clock.System.now().toEpochMilliseconds(),
         maxItems: Int = 5,
     ): CorridorSuggestionResult {
         val vendorsById = allVendors.associateBy { it.id }
@@ -195,7 +195,7 @@ object CorridorSuggestionEngine {
         }
 
         val candidateKeywords = meaningfulKeywords(candidate.nameEn)
-        val candidateTags = candidate.tags.map { it.lowercase(Locale.ROOT) }.filter { it !in BROAD_TAGS }.toSet()
+        val candidateTags = candidate.tags.map { it.lowercase() }.filter { it !in BROAD_TAGS }.toSet()
 
         var bestEval = HistoryEvaluation(
             affinity = 0.0,
@@ -211,7 +211,7 @@ object CorridorSuggestionEngine {
             val pastEpochMs = pastItem.completedAtEpochMs ?: return@forEach
             val pastProduct = productsById[pastItem.productId]
             val pastKeywords = pastProduct?.let { meaningfulKeywords(it.nameEn) }.orEmpty()
-            val pastTags = pastItem.tags.map { it.lowercase(Locale.ROOT) }.filter { it !in BROAD_TAGS }.toSet()
+            val pastTags = pastItem.tags.map { it.lowercase() }.filter { it !in BROAD_TAGS }.toSet()
 
             val sharedKeyword = candidateKeywords.firstOrNull { it in pastKeywords }
             val sharedTag = candidateTags.firstOrNull { it in pastTags }
@@ -285,10 +285,7 @@ object CorridorSuggestionEngine {
     }
 
     private fun meaningfulKeywords(raw: String): Set<String> =
-        raw.lowercase(Locale.ROOT)
-            .replace(NON_WORD_REGEX, " ")
-            .split(' ')
-            .map { it.trim() }
+        SearchMatcher.tokenize(raw)
             .filter { it.length >= 3 && it !in GENERIC_NAME_WORDS }
             .toSet()
 

@@ -1276,12 +1276,13 @@ fun BillDetailsCard(
                 )
             }
 
-            if (bill.appliedCoupon != null &&
-                bill.appliedCoupon.discountType != CouponDiscountType.FREE_DELIVERY &&
+            val appliedCoupon = bill.appliedCoupon
+            if (appliedCoupon != null &&
+                appliedCoupon.discountType != CouponDiscountType.FREE_DELIVERY &&
                 bill.couponDiscountInr > 0.0
             ) {
                 BillRow(
-                    label = stringResource(R.string.cart_bill_coupon_format, bill.appliedCoupon.code),
+                    label = stringResource(R.string.cart_bill_coupon_format, appliedCoupon.code),
                     value = "-${JambitesFormat.inrDecimal(bill.couponDiscountInr)}",
                     valueColor = colors.clearEmerald,
                     labelColor = colors.clearEmerald,
